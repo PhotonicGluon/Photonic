@@ -18,13 +18,15 @@ const project = (await getEntry("projects", "abstract-algebra"))!;
             defer
             src="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.js"
             integrity="sha384-Rma6DA2IPUwhNxmrB/7S3Tno0YY7sFu9WSYMCuulLhIqYSGZ2gKCJWIqhBWqMQfh"
-            crossorigin="anonymous"></script>
+            crossorigin="anonymous"
+        ></script>
         <script
             is:inline
             defer
             src="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/contrib/auto-render.min.js"
             integrity="sha384-hCXGrW6PitJEwbkoStFjeJxv+fSOOQKOPbJxSfM6G5sWZjAyWhXiTIIAmQqnlLlh"
-            crossorigin="anonymous"></script>
+            crossorigin="anonymous"
+        ></script>
     </Fragment>
 
     <KaTeXLoader />
@@ -62,7 +64,8 @@ const project = (await getEntry("projects", "abstract-algebra"))!;
             This work is released under a
             <a href="https://creativecommons.org/licenses/by-sa/4.0/">
                 Creative Commons Attribution-ShareAlike 4.0 International Licence
-            </a>.
+            </a>
+            .
         </p>
     </div>
 
@@ -80,7 +83,11 @@ const project = (await getEntry("projects", "abstract-algebra"))!;
 
     <hr class="my-4 border border-gray-700 print:hidden" />
     <h2 class="!text-2xl leading-none md:!text-3xl">
-        Latest Release Notes (<span id="latest-release" class="text-2xl md:text-3xl">Loading...</span>)
+        Latest Release Notes (
+        <span id="latest-release" class="text-2xl md:text-3xl">
+            Loading...
+        </span>
+        )
     </h2>
     <div
         class="[&_h3]:!text-base md:[&_h3]:!text-xl [&_li]:!text-start [&_li]:!text-sm md:[&_li]:!text-justify md:[&_li]:!text-base [&_p]:!text-start [&_p]:!text-sm md:[&_p]:!text-justify md:[&_p]:!text-base"
@@ -128,8 +135,8 @@ const project = (await getEntry("projects", "abstract-algebra"))!;
 {/* Download and Changelog Script */}
 <script>
     import DOMPurify from "dompurify";
-import $ from "jquery";
-import { marked } from "marked";
+    import $ from "jquery";
+    import { marked } from "marked";
 
     // Helper functions
     /**
@@ -159,10 +166,9 @@ import { marked } from "marked";
 
     // Main code
     $(() => {
-        $.get("https://api.github.com/repos/PhotonicGluon/Abstract-Algebra-Book/releases", (releases) => {
-            const latestRelease = releases[0];
-            const assets = latestRelease["assets"];
-            const body = latestRelease["body"];
+        $.get("https://api.github.com/repos/PhotonicGluon/Abstract-Algebra-Book/releases/latest", (release) => {
+            const assets = release["assets"];
+            const body = release["body"];
 
             const asset = assets[0];
             const name = asset["name"];
@@ -186,7 +192,7 @@ import { marked } from "marked";
             $(`#book-download`).attr("href", downloadURL);
             $(`#book-download`).html(downloadText);
 
-            $("#latest-release").text(latestRelease["name"]);
+            $("#latest-release").text(release["name"]);
             $("#changelog").html(DOMPurify.sanitize(marked.parse(body ?? "", { async: false })));
 
             // @ts-ignore Cannot find name
