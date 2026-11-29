@@ -127,12 +127,9 @@ const project = (await getEntry("projects", "abstract-algebra"))!;
 
 {/* Download and Changelog Script */}
 <script>
-    import $ from "jquery";
-    import showdown from "showdown";
-
-    // Initialize Showdown converter
-    // (Can't use Astro's markdown-remark cos' its only on server-side)
-    const converter = new showdown.Converter();
+    import DOMPurify from "dompurify";
+import $ from "jquery";
+import { marked } from "marked";
 
     // Helper functions
     /**
@@ -189,8 +186,8 @@ const project = (await getEntry("projects", "abstract-algebra"))!;
             $(`#book-download`).attr("href", downloadURL);
             $(`#book-download`).html(downloadText);
 
-            $("#latest-release").html(latestRelease["name"]);
-            $("#changelog").html(converter.makeHtml(body));
+            $("#latest-release").text(latestRelease["name"]);
+            $("#changelog").html(DOMPurify.sanitize(marked.parse(body ?? "", { async: false })));
 
             // @ts-ignore Cannot find name
             renderMathInElement(document.getElementById("changelog"), {
