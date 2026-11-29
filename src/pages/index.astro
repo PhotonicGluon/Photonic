@@ -47,32 +47,24 @@ const featuredProjects = await getFeaturedProjects([
             {/* Main hero box content */}
             <HeroBox
                 title="Photonic"
-                titleClass="-mt-8 !text-6xl leading-none md:!text-7xl xl:mt-0 xl:!text-8xl print:mt-16"
+                titleClass="-mt-8 text-6xl! leading-none md:text-7xl! xl:mt-0 xl:text-8xl! print:mt-16"
                 titleAnimation="motion-safe:duration-500 motion-safe:animate-in motion-safe:fade-in motion-safe:repeat-1 motion-safe:slide-in-from-top-4"
                 subtitle="Making cool things."
-                subtitleClass="!text-base md:!text-lg xl:!text-xl"
+                subtitleClass="text-base! md:text-lg! xl:text-xl!"
                 subtitleAnimation="motion-safe:delay-100 motion-safe:duration-1000 motion-safe:animate-in motion-safe:fade-in motion-safe:repeat-1 motion-safe:slide-in-from-bottom-2 motion-safe:fill-mode-backwards"
                 height="100vh"
             >
                 {/* Add the special swirl shader for the index page */}
                 <Fragment slot="shader">
                     <Shader class="blur-[2px]" id="hero-shader" basePath="lib/shaders/frag/swirl" />
-                    <div
-                        class="absolute top-0 h-[inherit] w-full bg-black motion-safe:delay-500 motion-safe:duration-1000 motion-safe:animate-out motion-safe:fade-out motion-safe:fill-mode-forwards motion-reduce:opacity-0 print:opacity-0"
-                    >
-                    </div>
-                    <div
-                        class="absolute top-0 h-[inherit] w-full bg-gradient-to-b from-transparent via-gray-950/40 via-70% to-gray-950 print:bg-none"
-                    >
-                    </div>
+                    <div class="absolute top-0 h-[inherit] w-full bg-black motion-safe:delay-500 motion-safe:duration-1000 motion-safe:animate-out motion-safe:fade-out motion-safe:fill-mode-forwards motion-reduce:opacity-0 print:opacity-0"></div>
+                    <div class="absolute top-0 h-[inherit] w-full bg-gradient-to-b from-transparent via-gray-950/40 via-70% to-gray-950 print:bg-none"></div>
                 </Fragment>
             </HeroBox>
 
             {/* Add hint to scroll down */}
             <div class="absolute bottom-8 left-1/2 -translate-x-1/2 print:hidden">
-                <div
-                    class="text-gray-500 *:mx-auto *:block *:w-fit motion-safe:animate-bounce motion-safe:delay-1000 motion-safe:fill-mode-backwards"
-                >
+                <div class="text-gray-500 *:mx-auto *:block *:w-fit motion-safe:animate-bounce motion-safe:delay-1000 motion-safe:fill-mode-backwards">
                     <span class="text-center text-sm italic xl:text-base">Scroll down to read more</span>
                     <span class="text-xs xl:text-sm">&#9660 {/* Downward caret */}</span>
                 </div>
@@ -80,18 +72,13 @@ const featuredProjects = await getFeaturedProjects([
         </div>
     </Fragment>
 
-    <div
-        class="absolute top-[100vh] z-10 h-32 w-full bg-gradient-to-b from-gray-950 via-gray-950/40 via-30% to-transparent print:bg-none"
-    >
-    </div>
+    <div class="absolute top-[100vh] z-10 h-32 w-full bg-gradient-to-b from-gray-950 via-gray-950/40 via-30% to-transparent print:bg-none"></div>
 
     {/* Featured projects */}
     <section class="pt-32">
         <div class="h-auto">
             <div class="mb-96 lg:sticky lg:top-16 print:relative">
-                <h1
-                    class="intersect-once intersect-full relative z-20 text-center text-5xl font-bold motion-safe:delay-100 motion-safe:duration-500 motion-safe:animate-in motion-safe:fade-in motion-safe:fill-mode-backwards motion-safe:paused motion-safe:slide-in-from-bottom-4 motion-safe:intersect:running"
-                >
+                <h1 class="intersect-once intersect-full relative z-20 text-center text-5xl font-bold motion-safe:delay-100 motion-safe:duration-500 motion-safe:animate-in motion-safe:fade-in motion-safe:fill-mode-backwards motion-safe:paused motion-safe:slide-in-from-bottom-4 motion-safe:intersect:running">
                     Featured Projects
                 </h1>
             </div>
@@ -102,16 +89,14 @@ const featuredProjects = await getFeaturedProjects([
                     "view-timeline-name": "--cards-element-scrolls-in-body",
                 }}
             >
-                {
-                    featuredProjects.map((rawProject, index) => (
-                        <FeaturedProjectCard
-                            id={rawProject.id}
-                            project={toProject(rawProject.data)}
-                            numFeaturedProjects={featuredProjects.length}
-                            index={index}
-                        />
-                    ))
-                }
+                {featuredProjects.map((rawProject, index) => (
+                    <FeaturedProjectCard
+                        id={rawProject.id}
+                        project={toProject(rawProject.data)}
+                        numFeaturedProjects={featuredProjects.length}
+                        index={index}
+                    />
+                ))}
             </div>
         </div>
     </section>
@@ -119,18 +104,14 @@ const featuredProjects = await getFeaturedProjects([
     {/* whoami */}
     {/* TODO: Change contents */}
     <section class="pt-8">
-        <h1
-            class="intersect-once intersect-full relative z-20 text-center text-5xl font-bold motion-safe:delay-100 motion-safe:duration-500 motion-safe:animate-in motion-safe:fade-in motion-safe:fill-mode-backwards motion-safe:paused motion-safe:slide-in-from-bottom-4 motion-safe:intersect:running"
-        >
+        <h1 class="intersect-once intersect-full relative z-20 text-center text-5xl font-bold motion-safe:delay-100 motion-safe:duration-500 motion-safe:animate-in motion-safe:fade-in motion-safe:fill-mode-backwards motion-safe:paused motion-safe:slide-in-from-bottom-4 motion-safe:intersect:running">
             Who am I?
         </h1>
-        <div
-            class="intersect-once intersect-half md:intersect-full motion-safe:delay-100 motion-safe:duration-500 motion-safe:animate-in motion-safe:fade-in motion-safe:fill-mode-backwards motion-safe:paused motion-safe:slide-in-from-bottom-4 motion-safe:intersect:running"
-        >
+        <div class="intersect-once intersect-half md:intersect-full motion-safe:delay-100 motion-safe:duration-500 motion-safe:animate-in motion-safe:fade-in motion-safe:fill-mode-backwards motion-safe:paused motion-safe:slide-in-from-bottom-4 motion-safe:intersect:running">
             <p>Hello! Welcome to my little corner of the internet! I hope you like it!</p>
             <p>
-                I am <b>Kan Onn Kit</b> (Ryan Kan), a Singaporean. I am known as <code>PhotonicGluon</code> online. I
-                am a programmer by trade and a hobbyist writer and music composer on the side.
+                I am <b>Kan Onn Kit</b> (Ryan Kan), a Singaporean. I am known as <code>PhotonicGluon</code> online.
+                I am a programmer by trade and a hobbyist writer and music composer on the side.
             </p>
             <p>
                 Do you want to ask questions? Do have some advice for me or just want to say "Hi"? In any case,

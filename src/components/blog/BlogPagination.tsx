@@ -84,7 +84,7 @@ export default class BlogPagination extends Component<Props, State> {
             `Page ${pageIdx + 1}`,
             this.makePageQuery(pageIdx),
             "border border-gray-700 rounded-lg bg-gray-800 print:bg-white",
-            "hover:bg-gray-700 hover:!text-white",
+            "hover:bg-gray-700 hover:text-white!",
             { disabled: pageIdx == currPage },
         );
     }
@@ -117,7 +117,7 @@ export default class BlogPagination extends Component<Props, State> {
             if (!pagesIncluded.has(i)) {
                 if (!ellipsesAdded) {
                     pageButtons.push(
-                        this.pageButton(<span>...</span>, "Ellipses", "No HREF", "text-2xl !bg-black/0", "", {
+                        this.pageButton(<span>...</span>, "Ellipses", "No HREF", "text-2xl bg-black/0!", "", {
                             disabled: true,
                         }),
                     );
@@ -160,7 +160,7 @@ export default class BlogPagination extends Component<Props, State> {
                         "Previous Page",
                         this.makePageQuery(currPage - 1),
                         "border rounded-full md:border-0 ",
-                        "hover:!text-white",
+                        "hover:text-white!",
                         { disabled: currPage < 1, hide_too: true },
                     )}
 
@@ -189,7 +189,7 @@ export default class BlogPagination extends Component<Props, State> {
                         "Next Page",
                         this.makePageQuery(currPage + 1),
                         "border rounded-full md:border-0",
-                        "hover:!text-white",
+                        "hover:text-white!",
                         { disabled: currPage >= numPages - 1, hide_too: true },
                     )}
                 </div>

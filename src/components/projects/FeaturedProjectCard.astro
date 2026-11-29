@@ -29,7 +29,7 @@ const nextPercent = (index + 1) / numFeaturedProjects;
 
 {/* Card contents */}
 <div
-    class="sticky top-4 h-104 md:h-72 lg:top-28 lg:h-96 print:static print:h-min print:!pt-0"
+    class="sticky top-4 h-104 md:h-72 lg:top-28 lg:h-96 print:static print:h-min print:pt-0!"
     style={{
         "--scale-to": CARD_MIN_SCALE + (1 - CARD_MIN_SCALE) * nextPercent,
         "--start-range": `${currPercent * 100}%`,
@@ -37,22 +37,18 @@ const nextPercent = (index + 1) / numFeaturedProjects;
         "padding-top": `${(index + 1) * CARD_TOP_PADDING}rem`,
     }}
 >
-    <div
-        class="card-content flex h-full w-full origin-[50%_0%] flex-col items-center self-center rounded-lg border border-gray-700 bg-gray-800 will-change-transform md:flex-row print:h-auto print:bg-white"
-    >
+    <div class="card-content flex h-full w-full origin-[50%_0%] flex-col items-center self-center rounded-lg border border-gray-700 bg-gray-800 will-change-transform md:flex-row print:h-auto print:bg-white">
         {/* Details area */}
         <div class="order-2 flex max-h-[60%] w-full py-2 md:order-1 md:h-full md:max-h-full md:w-1/2 md:py-8">
             <div class="mx-auto grid w-full place-self-center text-left md:w-4/5 lg:gap-2">
                 {/* Name, Tags and URLs */}
                 <div class="flex flex-col gap-y-2 lg:flex-row lg:gap-y-0">
                     <div class="grow">
-                        <h2
-                            class="hidden text-center text-3xl font-bold tracking-tight text-white lg:inline lg:text-start print:text-black"
-                        >
+                        <h2 class="hidden text-center text-3xl font-bold tracking-tight text-white lg:inline lg:text-start print:text-black">
                             {project.name}
                         </h2>
                         <ProjectTags
-                            class="not-print:!flex not-print:!justify-center md:w-min"
+                            class="not-print:flex! not-print:justify-center! md:w-min"
                             tags={project.tags}
                         />
                     </div>
@@ -62,16 +58,14 @@ const nextPercent = (index + 1) / numFeaturedProjects;
                 </div>
 
                 {/* Summary */}
-                <p
-                    class="p-0 px-4 text-sm leading-tight font-normal text-gray-400 md:mt-1 md:px-0 lg:mt-2 lg:text-base lg:leading-normal print:text-gray-700"
-                >
+                <p class="p-0 px-4 text-sm leading-tight font-normal text-gray-400 md:mt-1 md:px-0 lg:mt-2 lg:text-base lg:leading-normal print:text-gray-700">
                     {project.summary}
                 </p>
 
                 {/* Read more */}
                 <div class="mx-auto md:mx-0 md:mt-1 lg:mt-2 print:hidden">
                     <ButtonLink
-                        class="bg-sky-700 !px-3 !py-1.5 text-sm hover:bg-sky-800 lg:!px-5 lg:!py-2.5 lg:text-base"
+                        class="bg-sky-700 px-3! py-1.5! text-sm hover:bg-sky-800 lg:px-5! lg:py-2.5! lg:text-base"
                         href={"/projects/" + id}
                     >
                         Learn more about {project.name}

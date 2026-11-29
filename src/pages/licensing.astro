@@ -45,7 +45,11 @@ const licenseBlog = readFileSync("LICENSE-BLOG", "utf-8").trimEnd();
             <pre><code>{licenseMain}</code></pre>
         </div>
         <p>
-            Do note that the use of AI on the source code is expressly <b><em>allowed</em></b>.
+            Do note that the use of AI on the source code is expressly{" "}
+            <b>
+                <em>allowed</em>
+            </b>
+            .
             <em>
                 This permission does <b>not</b> extend to the blog posts' assets.
             </em>
@@ -79,7 +83,11 @@ const licenseBlog = readFileSync("LICENSE-BLOG", "utf-8").trimEnd();
         <h2>Other Content</h2>
         <p>
             All other content are released under the same license as the source code. The use of AI on those assets
-            is <b><em>allowed</em></b>.
+            is{" "}
+            <b>
+                <em>allowed</em>
+            </b>
+            .
         </p>
     </section>
 
@@ -91,7 +99,7 @@ const licenseBlog = readFileSync("LICENSE-BLOG", "utf-8").trimEnd();
         }
 
         pre {
-            @apply mx-auto my-2 w-min max-w-full overflow-auto rounded-lg !bg-gray-800 p-6 text-sm print:w-full print:border print:border-gray-600 print:!bg-transparent print:text-xs print:whitespace-pre-wrap;
+            @apply mx-auto my-2 w-min max-w-full overflow-auto rounded-lg bg-gray-800! p-6 text-sm print:w-full print:border print:border-gray-600 print:bg-transparent! print:text-xs print:whitespace-pre-wrap;
         }
     </style>
 </MainLayout>
