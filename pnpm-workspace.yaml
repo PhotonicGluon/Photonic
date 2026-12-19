@@ -1,5 +1,4 @@
 allowBuilds:
-    esbuild: true
     sharp: true
 
 minimumReleaseAge: 7200 # 5 days, expressed in minutes
@@ -7,10 +6,10 @@ minimumReleaseAgeExclude: []
 
 catalog:
     tailwindcss: ^4.3.5
-
 overrides:
-    katex@>=0.11.0 <0.18.2: ^0.18.2
-    minimatch@>=7.0.0 <11.0.1: ^11.0.1
-    postcss@<=8.5.22: ^8.5.23
-    tailwindcss-animate>tailwindcss: "catalog:"
-    zod@<4.6.6: ^4.6.6
+    # General overrides
+    katex: ^0.19.1
+    # Security overrides
+    css-what@>=2.0.0 <8.1.0: ^8.1.0
+    minimatch@>=11.0.6 <=11.0.9: ^11.0.10
+    semver@>=6.0.0 <7.8.6: ^7.8.6
