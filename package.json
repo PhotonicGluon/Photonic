@@ -26,11 +26,11 @@
         "@tailwindcss/vite": "^4.3.5",
         "astro": "7.4.13",
         "astro-seo": "^1.2.0",
-        "dompurify": "^3.5.1",
+        "dompurify": "^3.5.2",
         "flowbite": "^5.0.0",
         "git-last-commit": "^1.0.1",
         "jquery": "~3.8.0",
-        "marked": "^18.4.1",
+        "marked": "^18.4.2",
         "nanostores": "^1.5.5",
         "preact": "^11.3.0",
         "read-pkg": "^10.1.0",
@@ -45,7 +45,7 @@
         "slugify": "^1.6.9",
         "tailwindcss": "catalog:",
         "twgl.js": "^7.0.5",
-        "typescript": "^7.0.2",
+        "typescript": "^7.1.2",
         "vite": "^8.3.8"
     },
     "devDependencies": {
