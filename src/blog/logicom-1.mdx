@@ -408,3 +408,19 @@ Rounding off the left side, we have the output register and the display, which c
 On the right side we have the **memory address register** (**MAR**) which takes the 4 least significant bits from the data bus and stores it whenever the MAR in signal (`MI`) is set. In turn the MAR always outputs its value, representing the 4-bit address to access within the memory, to our 16-byte SRAM component. When the RAM in signal (`RI`) is set, the RAM takes in the 8 bits from the data bus and sets it at the appropriate address specified by the MAR; when the RAM out signal (`RO`) is enabled the RAM outputs the byte at the address to the data bus.
 
 We have one last portion of the processor that we haven't talked about yet: the **instruction register** (**IR**) and the **instruction decoder**. When the IR in signal (`II`) signal is set, the IR reads in the 8 bits on the data bus. It will always outputs the 4 most significant bits to the instruction decoder for processing, and conditionally output the 4 least significant bits to the data bus when the IR out signal (`IO`) is set.
+
+# Instruction Decoder
+
+The computer cannot do anything if the instruction decoder isn't set up. It produces the appropriate **control signals** for the other components to use, thereby allowing for computations to be performed on the computer.
+
+Since the datapath shares one common data bus, it is borderline impossible to make the computer use a **single-cycle implementation**. That is when each instruction that the computer executes takes only one clock cycle. In contrast, we will need to use a **multi-cycle implementation** for LogiCom-1, where each instruction takes multiple clock cycles to execute. Within each clock cycle, we perform several **microinstructions** to complete the execution of one instruction. As such, the instruction decoder needs to contain a counter (like the PC) to track what step we are in within the execution of the instruction. Although the counter can count up to 16 using 4 bits, we'll only need 3 bits of the 4 given to us.
+
+For the main part of the decoder, the 4 most significant bits received from the datapath is the **opcode** of the instruction we want to execute, which is like a unique identification number to identify what instruction we are referring to. We also need to consider the `CF` and `ZF` values; we'll see why later. Including the counter's 3 bits, that means that we have 9 inputs to produce the 16 control signals.
+
+To implement such a circuit is way too tedious, so we will use a **read-only memory** (**ROM**) to accomplish the same task. Basically, the ROM will take in the 9 input bits as its 9 address bits and outputs a 16-bit value as the 16 control signals. That way, all we need to do is to specify the 16 bits stored at each of the $2^9 = 512$ addresses.
+
+In summary, our instruction decoder circuit will look something like this:
+
+![Instruction Decoder Circuit](../images/blog/logicom-1/InstructionDecoder.png)
+
+We take in the 4 opcode bits ($\texttt{Op}_3, \dots, \texttt{Op}_0$), the 2 flags (`CF` and `ZF`), and the 3 sequence bits to form the address to access within the ROM. The 16-bit value returned by the ROM is then split into the 16 control signals needed. To generate the 3 sequence bits, a counter like the PC is used, taking in the `Clk` and `Clear` signals. Note that the outputs $S_7, \dots, S_0$ are there to see where in the instruction sequence we are processing. Note also that the output of $S_5$ is passed to an `OR` gate which controls whether the counter is cleared. We will see why 6 steps is sufficient to run all instructions. We also leave the ROM data blank for now &mdash; we'll fill it in later after we decide on the instructions to run.
