@@ -44,9 +44,9 @@
         "sharp": "^0.35.6",
         "slugify": "^1.6.9",
         "tailwindcss": "catalog:",
-        "twgl.js": "^7.0.5",
+        "twgl.js": "^7.0.6",
         "typescript": "^7.1.2",
-        "vite": "^8.3.8"
+        "vite": "^8.4.5"
     },
     "devDependencies": {
         "@tailwindcss/forms": "^0.5.11",
@@ -67,7 +67,7 @@
     "devEngines": {
         "runtime": {
             "name": "node",
-            "version": "^22.23.4",
+            "version": "^22.24.0",
             "onFail": "download"
         }
     }
