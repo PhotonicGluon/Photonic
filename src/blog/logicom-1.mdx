@@ -390,3 +390,21 @@ We can thus create our **output processor** component:
 ![Output Processor Circuit](../images/blog/logicom-1/OutputProcessor.png)
 
 Note that, other than the 8-bit input, we have an additional `Signed` flag. When it is on, this component will treat the 8-bits as a signed integer and convert it back accordingly (by adding $-1 = 11111111_{2s}$ to the input, then negating the outputs). We then pass that into the BCD converter, then into the BCD-to-7-segments converter. Note that the `Y3g` output controls the leading 7-segment display: either displaying a negative sign (lighting up only segment `g`) or not.
+
+# A High-Level Schematic
+
+With these components, we can draw out a high-level schematic for the data and control paths of LogiCom-1.
+
+![LogiCom-1 Datapath](../images/blog/logicom-1/logicom1_datapath.png)
+
+The main part is the **data bus** that goes right down the middle of the computer. The data bus is a set of 8 wires carrying 8 bits representing all the inputs and outputs of the program.
+
+On the left side, the program counter is at the top, providing its 4 bits to the data bus whenever the counter out signal (`CO`) is provided to it. When the clock is _low_ (we want it to activate on the falling edge of the clock) and the counter enable signal (`CE`) is enabled, the PC will increment by 1. It can also take in the 4 least significant bits from the data bus and set it as the PC value when the jump signal (`J`) is set.
+
+Below it there is the ALU with two registers feeding into it. The **accumulator**, or the A register, is the register storing the current accumulated value of the computation while the B register is just a temporary register used to store values midway through the processing. Both can receive 8 bits from the data bus when their respective input signals are set, but only the accumulator can output its stored value back to the data bus when the accumulator out signal (`AO`) is set. The ALU will output its 8-bit value to the data bus when the sum out signal ($\Sigma\texttt{O}$) is set, and it will perform subtraction of $A - B$ if the subtraction signal (`Sub`) is set. Notice also the **flags register**, storing the values of the **carry flag** (**`CF`**) and the **zero flag** (**`ZF`**). The ALU will set `CF` if its output overflows 8 bits, while `ZF` is set of the output is 0 in 8 bits. But since a change in the accumulator or B register will update the ALU flags immediately, we need to store the flags in a register for later use, hence the flags register. That register will read in new flags values when the flag in signal (`FI`) is set.
+
+Rounding off the left side, we have the output register and the display, which consists of the output processor and the four 7-segment displays. The output register takes in the full 8-bits from the data bus and stores it when the output in signal (`OI`) is set. It always outputs its value to the display, which processes it into a more friendly format for us to see.
+
+On the right side we have the **memory address register** (**MAR**) which takes the 4 least significant bits from the data bus and stores it whenever the MAR in signal (`MI`) is set. In turn the MAR always outputs its value, representing the 4-bit address to access within the memory, to our 16-byte SRAM component. When the RAM in signal (`RI`) is set, the RAM takes in the 8 bits from the data bus and sets it at the appropriate address specified by the MAR; when the RAM out signal (`RO`) is enabled the RAM outputs the byte at the address to the data bus.
+
+We have one last portion of the processor that we haven't talked about yet: the **instruction register** (**IR**) and the **instruction decoder**. When the IR in signal (`II`) signal is set, the IR reads in the 8 bits on the data bus. It will always outputs the 4 most significant bits to the instruction decoder for processing, and conditionally output the 4 least significant bits to the data bus when the IR out signal (`IO`) is set.
