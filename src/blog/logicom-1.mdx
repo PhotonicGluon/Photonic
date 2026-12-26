@@ -282,3 +282,56 @@ All said and done, we need this humongous circuit for a mere 16-byte SRAM:
 ![16-Byte SRAM Circuit](../images/blog/logicom-1/SRAM_16B.png)
 
 At the bottom are the 4 address lines $A_3$, $A_2$, $A_1$, and $A_0$. They pass through a 4-to-16 line decoder to select the correct 1-byte SRAM component to read/write the byte from. Of course, it can only do so when the `Read` / `Write` signal is enabled. The large loop on the outside is the 'input bus' (the series of wires carrying the data to be written $D_7, \dots, D_0$) and the wires in the centre form the 'output bus' (carrying the outputs $O_7, \dots, O_0$).
+
+# Program Counter
+
+With our memory constructed, what's next? Well, when our computer is running, we need a way to track _where_ we are in the program during it's execution. In other words, we need to record which address in memory whose instruction we are processing. This is the job of the **program counter** (**PC**).
+
+There are many ways to create the PC, but we'll take a look at one that uses **J-K Flip-Flops**. These are the cousins of S-R flip flops, and whose circuits are as follows[^jk-flip-flop-alt].
+
+![J-K Flip-Flop Circuit](../images/blog/logicom-1/j-k_flip-flop.png)
+
+[^jk-flip-flop-alt]: There is another design of J-K flip-flops which uses only two pairs of `NAND` / `NOR` gates, and which can be considered as the standard design. However the circuit presented here seems more intuitive than the standard circuit.
+
+We can analyse the circuit based by enumerating through all values of $J$ and $K$, as well as current values of $Q$ (and ignoring the `Clk`).
+
+| $J$ | $K$ | $Q$ (current) | $Q$ (out) | $Q'$ (out) |
+| --- | --- | ------------- | --------- | ---------- |
+| 0   | 0   | 0             | 0         | 1          |
+| 0   | 0   | 1             | 1         | 0          |
+| 0   | 1   | 0             | 0         | 1          |
+| 0   | 1   | 1             | 0         | 1          |
+| 1   | 0   | 0             | 1         | 0          |
+| 1   | 0   | 1             | 1         | 0          |
+| 1   | 1   | 0             | 1         | 0          |
+| 1   | 1   | 1             | 0         | 1          |
+
+When we compare this with the truth table of the S-R flip-flop, we can notice a few things. First off, since the J-K flip-flop internally uses a D flip-flop, there is no invalid state like in the S-R flip-flop. Second, it appears that $J$ acts like the set $S$ in the S-R flip-flop and $K$ acts like the reset $R$, except for the case where both $J$ and $K$ are 1. In that case, it appears that that $Q$ toggles: when $Q$ is 0 it becomes 1, and when $Q$ is 1 it becomes 0.
+
+Therefore, the characteristic table of the J-K flip-flop is as follows.
+
+| $J$ | $K$ | `Clk` | $Q^+$ | Action    |
+| --- | --- | ----- | ----- | --------- |
+| X   | X   | 0     | $Q$   | No change |
+| 0   | 0   | 1     | $Q$   | No Change |
+| 0   | 1   | 1     | 0     | Reset     |
+| 1   | 0   | 1     | 1     | Set       |
+| 1   | 1   | 1     | $Q'$  | Toggle    |
+
+We can also add the asynchronous direct set and direct reset inputs to the J-K flip-flop. Luckily, all we need to do is to tie those asynchronous inputs to the D flip-flop's asynchronous inputs (denoted `S` and `R` for direct set and reset respectively):
+
+![J-K Flip-Flop With Asynchronous Inputs](../images/blog/logicom-1/j-k_flip-flop_with_async.png)
+
+So how do we create the PC using J-K flip-flops? Well, consider this chain of flip-flops:
+
+![Chain of J-K Flip-Flops](../images/blog/logicom-1/binary_counter.png)
+
+When `Clk` is pulsed once (i.e., low to high to low again), the value of the leftmost J-K flip-flop is toggled once since both the $J$ and $K$ inputs are 1. As a result, the $Q'$ value of the leftmost J-K flip-flop toggles from 1 to a 0. When `Clk` is pulsed again, the $Q'$ changes back from a 0 to a 1, which triggers a toggle in the next J-K flip-flop, making its $Q'$ change from a 1 to a 0. After two more `Clk` pulses, its $Q'$ changes from a 0 to a 1, causing the following J-K flip-flop to toggle. In effect, as we go from left to right, the J-K flip-flops are toggled half as often as the previous one. Taken all together, it functions like a 4-bit counter.
+
+![Counter in Action](../images/blog/logicom-1/binary_counter.gif)
+
+Of course, we want the counter to support a few more operations. We can replace the constant 1 in the original counter with an enable signal (`En`), thus enabling the counter when `En` is a 1. We can add controlled buffers tied to the intermediate output and controlled by the read enable signal (`RE`), thus allowing the value of the counter to be read only when `RE` is 1. We can also let the counter take in 'initial' values $I_3, I_2, I_1, I_0$, controlled by the write enable signal (`WE`), passing their value to the corresponding J-K flip-flop's direct reset/set inputs when the input value is a 0/1 (respectively). Lastly, we can force the counter to be cleared via a clear signal (`Clr`). Our 4-bit counter thus becomes:
+
+![4-bit Counter Circuit](../images/blog/logicom-1/Counter_4bit.png)
+
+This 4-bit counter is primarily used in the PC, but that's not the only place that it'll appear. We will see where it shows up later.
