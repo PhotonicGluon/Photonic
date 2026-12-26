@@ -424,3 +424,13 @@ In summary, our instruction decoder circuit will look something like this:
 ![Instruction Decoder Circuit](../images/blog/logicom-1/InstructionDecoder.png)
 
 We take in the 4 opcode bits ($\texttt{Op}_3, \dots, \texttt{Op}_0$), the 2 flags (`CF` and `ZF`), and the 3 sequence bits to form the address to access within the ROM. The 16-bit value returned by the ROM is then split into the 16 control signals needed. To generate the 3 sequence bits, a counter like the PC is used, taking in the `Clk` and `Clear` signals. Note that the outputs $S_7, \dots, S_0$ are there to see where in the instruction sequence we are processing. Note also that the output of $S_5$ is passed to an `OR` gate which controls whether the counter is cleared. We will see why 6 steps is sufficient to run all instructions. We also leave the ROM data blank for now &mdash; we'll fill it in later after we decide on the instructions to run.
+
+# Data and Control Path
+
+With all said and done, here's the full wired schematic for LogiCom-1.
+
+![LogiCom-1 Schematic Diagram](../images/blog/logicom-1/logicom1_schematic.png)
+
+Let's ignore the RAM component on the right of the image for now and focus on the main block of the computer. The centre 8 wires shows the 8-bit data bus as shown in the datapath. The left side has the program counter, the accumulator, the ALU, the B register, the output register, and the output processor and display. The right side has the MAR, the 16-byte RAM, the instruction register, and the instruction decoder. Along the sides and bottom are the control signal wires, carrying the control signals to the different components that need them.
+
+Further to the right we also have the `ProgramClock`. That is the component that provides the `Clk` signal to the various parts of the computer, but we only want it to have an effect when the halt signal (`Hlt`) is _not_ set, hence the `AND` gate with the negated `Hlt` input. We also have the `Clear` and `Clear_RAM` buttons: these clear the contents of the registers and the RAM respectively.
