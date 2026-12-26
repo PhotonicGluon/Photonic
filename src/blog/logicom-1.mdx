@@ -434,3 +434,85 @@ With all said and done, here's the full wired schematic for LogiCom-1.
 Let's ignore the RAM component on the right of the image for now and focus on the main block of the computer. The centre 8 wires shows the 8-bit data bus as shown in the datapath. The left side has the program counter, the accumulator, the ALU, the B register, the output register, and the output processor and display. The right side has the MAR, the 16-byte RAM, the instruction register, and the instruction decoder. Along the sides and bottom are the control signal wires, carrying the control signals to the different components that need them.
 
 Further to the right we also have the `ProgramClock`. That is the component that provides the `Clk` signal to the various parts of the computer, but we only want it to have an effect when the halt signal (`Hlt`) is _not_ set, hence the `AND` gate with the negated `Hlt` input. We also have the `Clear` and `Clear_RAM` buttons: these clear the contents of the registers and the RAM respectively.
+
+# Instruction Set
+
+Now that we have the computer built, let's now define instructions that can be run on it, thereby filling in the contents of the instruction decoder's ROM (which is currently empty). These instructions will be written in what's called an **assembly language**. The beauty of the situation is that, since we built this computer, _we get to decide what instructions are in our assembly program_.
+
+Regardless of what instructions are in our computer, however, we need to first transfer the instruction (which is still currently sitting within the memory) to the instruction register. This is the **fetch** phase. Essentially, we just need to transfer the data at the address specified by the PC's value to the instruction register. To do this:
+
+1. Read out the value from the PC and put it into the MAR, hence we need to set both `CO` (counter out) and `MI` (MAR in), i.e. the signal $\texttt{CO} \lor \texttt{MI}$.
+2. Read out the value from the memory and put it into the instruction register, then increment PC. This means we need to set `RO` (RAM out), `II` (IR in), and `CE` (counter enable), i.e. the signal $\texttt{RO} \lor \texttt{II} \lor \texttt{CE}$.
+
+This fetch sequence is common to all instructions. The rest of the stages depends on what instruction we want to do. The easiest instruction to implement at this juncture is thus the **no operation** (**`NOP`**), which does nothing. We just need to fetch it, and then do nothing. Since we want the cleared memory to do nothing, we should assign it as opcode $0000_2 = 0_{16}$. Halting (`HLT`) is also a simple one: after fetching, just send the `Hlt` signal.
+
+Let's handle loading of data into the accumulator next. This is the load (`LD`) instruction, and consists of the following steps:
+
+1. Fetch.
+2. Use the 4 least significant bits (the **operand**) to specify the memory address of the data to load, hence we need to set both `IO` (IR out) and `MI` (MAR in), i.e. the signal $\texttt{IO} \lor \texttt{MI}$.
+3. Read out the value from the memory and put it into the accumulator, hence we need to set both `RO` (RAM out) and `AI` (accumulator in), i.e. the signal $\texttt{RO} \lor \texttt{AI}$.
+
+And that's it for the `LD` instruction! To store (`ST`) data from accumulator back to memory, it is similar to `LD`, except we use `RI` (RAM in) and `AO` (accumulator out) for step 3 instead.
+
+For addition (`ADD`) and subtraction (`SUB`), we'll need to:
+
+1. Fetch.
+2. Use the operand to specify the memory address of the data to load, i.e. the signal $\texttt{IO} \lor \texttt{MI}$.
+3. Read out the value from the memory and put it into the B register, i.e. the signal $\texttt{RO} \lor \texttt{BI}$. Note that the ALU will compute the sum/difference immediately.
+4. Read out the value from the ALU (specifying the subtraction flag `Sub` if it is a subtraction) and pass it into the accumulator, updating the flags register. Thus we need to set `Sub` if it is a subtraction, as well as $\Sigma \texttt{O}$ (sum out), `AI` (accumulator in), and `FI` (flags in), i.e. the combined signal $\Sigma \texttt{O} \lor \texttt{AI} \lor \texttt{FI}$ (or $\texttt{Sub} \lor \Sigma \texttt{O} \lor \texttt{AI} \lor \texttt{FI}$ if it is subtraction).
+
+To output the value of the accumulator (`OUT`), we'll need to:
+
+1. Fetch.
+2. Read out the value from the accumulator and put it into the output register, hence we need to set both `AO` (accumulator out) and `OI` (output in), i.e. the signal $\texttt{AO} \lor \texttt{OI}$.
+
+Let's handle control flow instructions next. The easiest is the jump (`J`) instruction:
+
+1. Fetch.
+2. Use the operand to specify the new value of the PC, hence we need to set both `IO` (IR out) and `J` (PC in), i.e. the signal $\texttt{IO} \lor \texttt{J}$.
+
+There are two main types of conditional jumps (**branches**) that we will support: **branch on (not) zero** (`BZ` and `BNZ`) and **branch on (not) carry** (`BC` and `BNC`). Let's specifically look at what needs to be done for branch on carry:
+
+1. Fetch.
+2. If `CF` (carry flag) is set, we need to use the operand to specify the new value of the PC, i.e. the signal $\texttt{IO} \lor \texttt{J}$. Otherwise, we should do nothing.
+
+Remember how we've been passing `CF` and `ZF` as part of the address into the ROM? Well, we can use that address to select what to do: either jump or not to jump. This principle can be similarly applied to `BNC`, `BZ`, and `BNZ`.
+
+The last instruction we'll look at is the load immediate (`LDI`) instruction. It just loads a fixed, _immediate_ value to the accumulator. This is a bit tricky. Since our accumulator is an 8-bit register, it stores an 8-bit value. However, our immediate can only be specified by a 4-bit operand. So, if we want to load an immediate, we need a way to clear the upper 4-bits of the accumulator first before setting the value. This can be done by first zeroing out the accumulator and then setting its value. So, the `LDI` steps are:
+
+1. Fetch.
+2. Read out the value from the accumulator and put it into the B register, i.e., the signal $\texttt{AO} \lor \texttt{BI}$.
+    - Now the B register has the same value as the accumulator.
+3. Perform subtraction, read out the value from the ALU, and pass it into the accumulator. This is the signal $\texttt{Sub} \lor \Sigma \texttt{O} \lor \texttt{AI}$.
+    - By performing subtraction, we've just zeroed out the accumulator.
+    - We don't update the flags register here since this is not a 'real' arithmetic operation.
+4. Pass the operand of the instruction into the accumulator, i.e. the signal $\texttt{IO} \lor \texttt{AI}$.
+
+That is about all the instructions that LogiCom-1 can support. The instruction set table is given below, along with a description of the operation:
+
+| **Opcode** (Binary/Hex) | **Name**            | **Mnemonic** | **Operation**         | **Description**                                                                                  |
+| ----------------------- | ------------------- | ------------ | --------------------- | ------------------------------------------------------------------------------------------------ |
+| `0000`/`0`              | No Operation        | `NOP`        | NA                    | No Operation                                                                                     |
+| `0001`/`1`              | Load                | `LD`         | `A = M[op]`           | Load contents of memory at address `op` into Accumulator                                         |
+| `0010`/`2`              | Load Immediate      | `LDI`        | `A = op`              | Load `op` into Accumulator                                                                       |
+| `0011`/`3`              | Store               | `ST`         | `M[op] = A`           | Store contents of Accumulator into memory at address `op`                                        |
+| `0100`/`4`              | Add                 | `ADD`        | `A = A + M[op]`       | Increment Accumulator by contents of memory at address `op`                                      |
+| `0101`/`5`              | Subtract            | `SUB`        | `A = A - M[op]`       | Decrement Accumulator by contents of memory at address `op`                                      |
+| `0110`/`6`              | Jump                | `J`          | `PC = op`             | Continue program execution at address `op`                                                       |
+| `0111`/`7`              | Branch On Carry     | `BC`         | `if (CF) PC = op`     | Continue program execution at address `op` if carry flag is set                                  |
+| `1000`/`8`              | Branch On Not Carry | `BNC`        | `if (!CF) PC = op`    | Continue program execution at address `op` if carry flag is unset                                |
+| `1001`/`9`              | Branch On Zero      | `BZ`         | `if (A == 0) PC = op` | Continue program execution at address `op` if Accumulator is zero (i.e., zero flag is set)       |
+| `1010`/`A`              | Branch On Not Zero  | `BNZ`        | `if (A != 0) PC = op` | Continue program execution at address `op` if Accumulator is not zero (i.e., zero flag is unset) |
+| `1011`/`B`              |                     |              |                       |                                                                                                  |
+| `1100`/`C`              |                     |              |                       |                                                                                                  |
+| `1101`/`D`              |                     |              |                       |                                                                                                  |
+| `1110`/`E`              | Output              | `OUT`        | NA                    | Output contents of Accumulator                                                                   |
+| `1111`/`F`              | Halt                | `HLT`        | NA                    | Halt; stop processing data                                                                       |
+
+So how do we generate the data for the instruction decoder's ROM? Remember that the ROM's address consists of 9 bits:
+
+- Leading 4 bits are for the opcode
+- Next 2 bits are `CF` and `ZF` respectively
+- Last 3 bits are the 'sequence' bits
+
+We just need to place the appropriate control signals at the appropriate addresses in the ROM.
