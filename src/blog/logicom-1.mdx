@@ -211,3 +211,74 @@ With D Flip-Flops, we can create an 8-bit register component:
 Right in the middle we have eight D Flip-Flops, storing the 8 bits of the register. The register takes in eight input bits, labelled $I_7, I_6, \dots, I_0$ where $I_7$ is the **most significant bit** (**MSB**) and $I_0$ is the **least significant bit** (**LSB**), and eight output bits, labelled $O_7, O_6, \dots, O_0$. The values of the inputs can only be read in if the `WriteEnable` signal is enabled and the clock `Clk` is pulsed high[^clock-input-symbol]. Likewise, the values of the D Flip-Flops can only be read out if the `ReadEnable` signal is enabled, though we have 'immediate' outputs $D_7, D_6, \dots, D_0$ for reading the values of the D Flip-Flops at any time. Finally, note that the `Clear` signal is wired to each of the D Flip-Flops' direct reset (i.e., $R$) inputs. This asynchronous input allows us to clear the contents of the 8-bit register without the need of a clock pulse.
 
 [^clock-input-symbol]: The `>` symbol on the side of the component indicates the clock input. It means that the component is triggered when the clock is pulsed high. If there is a bubble next to it (i.e., `o>`), it means that the component is triggered when the clock is pulsed low.
+
+# Decoders and Larger Memories
+
+Our simple 8-bit register can be used as a 1-byte **Static Random Access Memory** (**SRAM**) component:
+
+![1-Byte SRAM Circuit](../images/blog/logicom-1/SRAM_1B.png)
+
+Note that the outputs $D_7, \dots, D_0$ of the register are just used for peeking at the internal state of the register.
+
+We, of course, want a larger memory than just 1 byte. Let's target 16 bytes of memory, which requires 4 'selection' bits to correctly select the byte within memory. These 'selection' bits are the **address bits**. To do that, though, we need a way to correctly identity the byte we want given the address.
+
+That is the job of a component called a **decoder**. It is a **medium-scale integration** (**MSI**) component that takes in $n$ input signals and outputs one of at most $2^n$ output signals. In our case, we need a component that takes in 4 input bits and outputs one of $2^4 = 16$ signals, indicating which byte we want to select. This component is called a **4-to-16 line decoder** (also called a **4x16 line decoder**). Simply put, if our input represents the number $k$ in binary (where $0 \leq k \leq 15$), we want the $k$-th output line to be a 1 and all the rest to be 0s.
+
+Let's start with a simpler task first. Suppose we have 2 inputs signals and need to decode it as one of 4 output signals. We thus need a **2-to-4 line decoder** (also called a **2x4 line decoder**). If we label our input lines as $X_1$ and $X_0$ and label our output lines as $Y_0$, $Y_1$, $Y_2$, and $Y_3$, we observe that, since
+
+- $0 = 0(2^1) + 0(2^0)$;
+- $1 = 0(2^1) + 1(2^0)$;
+- $2 = 1(2^1) + 0(2^0)$; and
+- $3 = 1(2^1) + 1(2^0)$,
+
+we therefore derive that
+
+- $Y_0 = X_1' \land X_0'$;
+- $Y_1 = X_1' \land X_0$;
+- $Y_2 = X_1 \land X_0'$; and
+- $Y_3 = X_1 \land X_0$.
+
+We can thus create the following circuit for the 2-to-4 line decoder.
+
+![2-to-4 Line Decoder Circuit](../images/blog/logicom-1/Decoder_2x4_no-enable.png)
+
+We would also like to conditionally enable the decoder using an enable (`En`) input. In other words, if `En = 0` then all outputs should be 0, otherwise the selected output is a 1. To do this, we can simply add the enable input to all the `AND`s for the outputs:
+
+- $Y_0 = \texttt{En} \land X_1' \land X_0'$;
+- $Y_1 = \texttt{En} \land X_1' \land X_0$;
+- $Y_2 = \texttt{En} \land X_1 \land X_0'$; and
+- $Y_3 = \texttt{En} \land X_1 \land X_0$.
+
+And so our 2-to-4 line decoder with enable circuit looks like this:
+
+![2-to-4 Line Decoder With Enable Circuit](../images/blog/logicom-1/Decoder_2x4.png)
+
+Its truth table is as follows:
+
+| `En` | $X_1$ | $X_0$ | $Y_3$ | $Y_2$ | $Y_1$ | $Y_0$ |
+| ---- | ----- | ----- | ----- | ----- | ----- | ----- |
+| 0    | X     | X     | 0     | 0     | 0     | 0     |
+| 1    | 0     | 0     | 0     | 0     | 0     | 1     |
+| 1    | 0     | 1     | 0     | 0     | 1     | 0     |
+| 1    | 1     | 0     | 0     | 1     | 0     | 0     |
+| 1    | 1     | 1     | 1     | 0     | 0     | 0     |
+
+So how do we build larger decoders, like a **3-to-8 line decoder with enable**? Well, we can just make it out of two 2-to-4 line decoders as follows.
+
+![3-to-8 Line Decoder With Enable Circuit](../images/blog/logicom-1/Decoder_3x8.png)
+
+We see that when `En = 0` both 2-to-4 line decoders are disabled and thus all outputs are 0. When `En = 1`, if $X_2 = 0$ then the bottom decoder (responsible for $Y_3, \dots, Y_0$) becomes enabled. If instead $X_2 = 1$ then the top decoder (responsible for $Y_7, \dots, Y_4$) becomes enabled. In summary, we can conditionally enable/disable the 2-to-4 line decoders to select whether we want $Y_7, \dots, Y_4$ to be decoded or $Y_3, \dots, Y_0$ to be decoded, creating a 3-to-8 line decoder with enable.
+
+We can apply the same principle to make a 4-to-16 line decoder with enable as follows.
+
+![4-to-16 Line Decoder With Enable Circuit](../images/blog/logicom-1/Decoder_4x16.png)
+
+Like with the 3-to-8 line decoder, the MSB $X_3$ controls which of the two decoders gets activated.
+
+With our 4-to-16 line decoder with enable, we can create our 16-byte SRAM component out of sixteen 1-byte SRAM components, with our 4-to-16 line decoder selecting the appropriate 1-byte SRAM component to read to or write from. Of course, our SRAM component should also support the same signals as our 1-byte SRAM component, namely `Clk`, `Clear`, `Read`, and `Write`.
+
+All said and done, we need this humongous circuit for a mere 16-byte SRAM:
+
+![16-Byte SRAM Circuit](../images/blog/logicom-1/SRAM_16B.png)
+
+At the bottom are the 4 address lines $A_3$, $A_2$, $A_1$, and $A_0$. They pass through a 4-to-16 line decoder to select the correct 1-byte SRAM component to read/write the byte from. Of course, it can only do so when the `Read` / `Write` signal is enabled. The large loop on the outside is the 'input bus' (the series of wires carrying the data to be written $D_7, \dots, D_0$) and the wires in the centre form the 'output bus' (carrying the outputs $O_7, \dots, O_0$).
