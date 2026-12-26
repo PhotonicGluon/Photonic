@@ -1,0 +1,62 @@
+---
+title: "LogiCom-1: Building an 8-bit Computer In LogiSim-Evolution"
+pubDate: 2026-12-30
+summary: "TODO: Add"
+# image:
+#     url: "/blog/excalibur/banner.png"
+#     alt: 'The excalibur logo. There is a dark blue background with a grid of blue dots on it. In front is a lock with a sword in it, encapsulated with a light blue shield. The word "Excalibur" is written below it.'
+tags: []
+hasMath: true
+---
+
+While studying for a computer organisation module in university, I recently found out about Ben Eater's [8-bit breadboard computer project](https://youtube.com/playlist?list=PLowKtXNTBypGqImE405J2565dvjafglHU) and found it to be quite interesting. Although it is just a very basic computer, it taught me the fundamentals of how computers work at a hardware level. But more importantly, it showed me that building a working (albeit rudimentary) computer is possible with just a modest number of logic gates and components.
+Having played around with [LogiSim-Evolution](https://github.com/logisim-evolution/logisim-evolution), a free and open-source software used for designing and simulating digital logic circuits, I thought it would be fun to recreate the 8-bit computer in LogiSim from scratch. It would serve as a refresher of the concepts I learnt in the computer organisation course as well as to gain a better understanding of the underlying hardware found in computers.
+
+This will be a _very_ long blog post, covering all the parts of the 8-bit computer I built in LogiSim, which I called _LogiCom-1_. ==TODO Summarise the blogpost==
+
+# Preliminaries
+
+## Binary Numbers
+
+Computers work in base 2, also known as **binary**. For a binary number like $10101000_2$ (with the 2 signifying the base), the rightmost number (**bit**) of a binary number represents the number of 1s (in this case, zero 1s). The bit to the left of that represents the number of 2s, the bit next to that the number of 4s, and so on. So $10101000_2 = 1\times 2^7 + 0\times 2^6 + 1\times 2^5 + 0\times 2^4 + 1\times 2^3 + 0\times 2^2 + 0\times 2^1 + 0\times 2^0 = 128 + 32 + 8 = 168$ in base 10 (**decimal**). In general, the $i$th bit (counting from the right, starting from 0) represents the presence or absence of $2^i$ in the final value of the binary number.
+
+That is how to read an **unsigned binary integer**. But what if we want a **signed binary integer**? Say we want to represent $-65$ as an 8-bit signed binary integer, how do we do that? One way is to use the **two's complement representation**, which can be found as follows:
+
+1. Find the binary representation of the absolute value of the negative number. For $-65$, the absolute value is $65$, which has the binary representation of $1000001_2$.
+2. Pad the binary representation on the left with zeros until the desired length is met. For our example, we want to have an 8-bit signed integer, so we will have $01000001_2$.
+3. Change all the 0s to 1s and 1s to 0s. For our example, that will be $10111110_2$.
+4. Finally, add 1. For our example, we will end up with $10111111_{2s}$.
+
+In the resulting binary string, the leading bit (called the **sign bit**) tells us whether it is positive (if it is a zero) or negative (if it is a one). Notice also that, for an 8-bit signed integer, we can only represent integers from -128 to 127 inclusive, unlike from 0 to 255 for unsigned 8-bit integers.
+
+## Boolean Algebra
+
+We can perform operations on a sequence of bits. In particular, there are three core operations we can perform:
+
+- **`NOT`**: For a single bit $A$, `NOT A` (written $\bar{A}$ or $A'$) is 1 if $A = 0$ and 0 if $A = 1$
+- **`OR`**: For two bits $A$ and $B$, `A OR B` (written $A \lor B$) is 0 if both $A$ and $B$ are 0 and 1 otherwise
+- **`AND`**: For two bits $A$ and $B$, `A AND B` (written $A \land B$) is 1 if both $A$ and $B$ are 1 and 0 otherwise
+
+We can gather the outputs of these three operations in **truth tables**. Their logical symbols are also given below.
+
+![`NOT`, `OR`, and `AND` Gates and their Truth Tables](../images/blog/logicom-1/not-or-and.png)
+
+In fact, the three operations `NOT`, `OR`, and `AND` form a **complete set of logic**. That means that those three gates are sufficient to perform any logical operation imaginable.
+
+We can combine these operations to create circuits to evaluate **Boolean functions**. For example, we can negate the output of the `OR` and `AND` gates to create the `NOR` and `NAND` gates as follows:
+
+![`NOR` and `NAND` Gates and their Truth Tables](../images/blog/logicom-1/nor-and-nand.png)
+
+The bubble at the end of each of the `NOR` and `NAND` gates indicates that they are the inverted values of `OR` and `AND` respectively.
+
+It is interesting to note that the _single_ operations of `NOR` and `NAND` also form complete sets of logic. In fact, one can create the `NOT`, `OR`, and `AND` gates from `NOR` and `NAND` as follows:
+
+![`NOR` and `NAND` are Complete Sets of Logic](../images/blog/logicom-1/universal-gates.png)
+
+One more important logic gate that we look at here is the **exclusive `OR`** (**`XOR`**) gate, often written as $\oplus$. It is like the `OR` gate, but the input of $A = 1$ and $B = 1$ also outputs 0.
+
+![`XOR` Gate and its Truth Table](../images/blog/logicom-1/xor.png)
+
+Logically, $A \oplus B$ is equivalent to $(A' \land B) \lor (A \land B')$.
+
+With an understanding of binary and logic gates, we can move on to creating the first component of the LogiCom-1 computer.
