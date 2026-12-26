@@ -60,3 +60,74 @@ One more important logic gate that we look at here is the **exclusive `OR`** (**
 Logically, $A \oplus B$ is equivalent to $(A' \land B) \lor (A \land B')$.
 
 With an understanding of binary and logic gates, we can move on to creating the first component of the LogiCom-1 computer.
+
+# The Arithmetic Logic Unit
+
+If the processor is the brains of the computer, then the **Arithmetic Logic Unit** (**ALU**) is like the left half of the brain -- focusing on computations, mathematics, and logical operations. For LogiCom-1, let's make the ALU handle only two operations: addition and subtraction.
+
+Let's handle the 1-bit case first. Suppose we have two bits $X$ and $Y$, and we want to output the sum. In other words, we want to count the number of 1s set among $X$ and $Y$, which is either 0, 1, or 2. But 2 cannot be expressed as a single bit -- we need 2 bits to express it. So the circuit takes in two bits $X$ and $Y$ and outputs two more bits representing $X+Y$:
+
+| $X$ | $Y$ | $X+Y$ (2-bit) |
+| --- | --- | ------------- |
+| 0   | 0   | 00            |
+| 0   | 1   | 01            |
+| 1   | 0   | 01            |
+| 1   | 1   | 10            |
+
+If we let the leftmost bit be $C$ and the rightmost bit be $S$, one can observe that $C = A \land B$ and $S = A \oplus B$. What we have just built is called a **half adder**, with $C$ representing the **carry bit** and $S$ being the **sum bit**.
+
+![Half Adder Circuit](../images/blog/logicom-1/half-adder.png)
+
+Because the sum of two 1-bit outputs could produce a carry, we need to account for that in the actual **full-adder**. It takes three 1-bit inputs, $X$, $Y$, and $Z$ (representing the carry-in), and, like the half-adder, produces a sum $S$ and carry out $C$. The truth table of the full-adder is as follows:
+
+| $X$ | $Y$ | $Z$ | $C$ | $S$ |
+| --- | --- | --- | --- | --- |
+| 0   | 0   | 0   | 0   | 0   |
+| 0   | 0   | 1   | 0   | 1   |
+| 0   | 1   | 0   | 0   | 1   |
+| 0   | 1   | 1   | 1   | 0   |
+| 1   | 0   | 0   | 0   | 1   |
+| 1   | 0   | 1   | 1   | 0   |
+| 1   | 1   | 0   | 1   | 0   |
+| 1   | 1   | 1   | 1   | 1   |
+
+One observes that $S = (X \oplus Y) \oplus Z$ and $C = (X \land Y) \lor ((X \oplus Y) \land Z)$. In fact, we can make this out of two half-adders and one `AND` gate, with the boxed parts being the half-adders used to make the full-adder.
+
+![Full-Adder Circuit](../images/blog/logicom-1/full-adder.png)
+
+How can we extend this to larger integers, say 8-bit integers? Let's consider summing $28 = 00011100_2$ and $181 = 10110101_2$ together. We can use long addition to do this:
+
+```text
+  1111
+ 00011100
++10110101
+---------
+ 11010001
+=========
+Sum:  11010001
+Cout: 0
+```
+
+Notice what happens in each column: we take three bits and produce a sum bit, as well as a possible carry bit. In other words, we are just chaining full-adders (abbreviated to `FA`) together to compute the sum. That is, in fact, how we can create a **8-bit ripple-carry adder**: just chain full-adders together until we reach the desired bit length.
+
+![8-bit Ripple-Carry Adder](../images/blog/logicom-1/Adder_8bit.png)
+
+Now, what about subtraction? Using the idea of two's complement, we could just convert the number to minus by into it's two's complement representation and then perform addition as per normal. For example, say we want to compute $123 - 45$. First, convert $-45$ into its two's complement representation: $-00101101_{2} = (11010010_2 + 1)_{2s} = 11010011_{2s}$. Then we perform regular 8-bit binary addition of $123 + (-45)$:
+
+```text
+ 01111011
++11010011
+---------
+101001110
+=========
+Sum:  01001110
+Cout: 1
+```
+
+Note that the sum $01001110_2 = 78$ is exactly the answer to $123-45$, we just need to ignore the carry out (`Cout`) of the sum.
+
+So, how do we combine the operations of addition and subtraction into one single 8-bit ALU? Well, we need a way to conditionally invert the second input and add one when we want to do subtraction. We can do this by passing each of the bits of the second input to an `XOR` gate: this will perform the conditional inversion when a control signal `Sub` is on.
+
+![ALU of LogiCom-1](../images/blog/logicom-1/ALU.png)
+
+Notice also the control signal `En`, which is tied to controlled buffers which allows the result of the ALU to be output only when it is set. Since we are making an 8-bit ALU, we don't need to worry about the carry out (`Cout`) value. Don't worry about the `CF` and `ZF` outputs for now; we'll talk about them in a later section.
