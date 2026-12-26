@@ -335,3 +335,58 @@ Of course, we want the counter to support a few more operations. We can replace 
 ![4-bit Counter Circuit](../images/blog/logicom-1/Counter_4bit.png)
 
 This 4-bit counter is primarily used in the PC, but that's not the only place that it'll appear. We will see where it shows up later.
+
+# Output Display
+
+What's the use of all these components of there's no way to _see_ what the result of the computation is? We're missing an output display! Let's fix that.
+
+The classic output display of yore would be the **7-segment display**. LogiSim uses the TIL321 correspondence for the ports:
+
+![7-Segment Display With Labelled Ports](../images/blog/logicom-1/io-segs.png)
+
+The 7-segment display consists of 7 segments (wow) and a decimal point, each of which can be switched either on or off to create letters and numbers. For our purposes, we can use four 7-segment displays to create a display for unsigned numbers 0 to 255, as well as the signed numbers -128 to 127. But to do that, we need a way to break up the 8 output bits into **(a)** the individual base-10 digits and **(b)** the signals that drive the 7 segment displays.
+
+Let's first handle **(b)**. Since there are only 10 digits, we can simply list out the combinations of segments on the 7-segment display to generate the desired digit. That produces a truth table as follows:
+
+```text
+X3 X2 X1 X0 | Ya Yb Yc Yd Ye Yf Yg
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+0  0  0  0  | 1  1  1  1  1  1  0
+0  0  0  1  | 0  1  1  0  0  0  0
+0  0  1  0  | 1  1  0  1  1  0  1
+0  0  1  1  | 1  1  1  1  0  0  1
+0  1  0  0  | 0  1  1  0  0  1  1
+0  1  0  1  | 1  0  1  1  0  1  1
+0  1  1  0  | 1  0  1  1  1  1  1
+0  1  1  1  | 1  1  1  0  0  0  0
+1  0  0  0  | 1  1  1  1  1  1  1
+1  0  0  1  | 1  1  1  1  0  1  1
+1  0  1  0  | -  -  -  -  -  -  -
+1  0  1  1  | -  -  -  -  -  -  -
+1  1  0  0  | -  -  -  -  -  -  -
+1  1  0  1  | -  -  -  -  -  -  -
+1  1  1  0  | -  -  -  -  -  -  -
+1  1  1  1  | -  -  -  -  -  -  -
+```
+
+The 4 bits that represent each of the 10 base-10 digits are in **Binary Coded Decimal** (**BCD**) code. The other 6 inputs (representing 11 to 15 in decimal) will not appear as inputs to the circuit, so we don't care about their outputs. Helpfully, we can use LogiSim's "Build Circuit" function to construct the circuit that implements the BCD to 7-segment converter, as follows:
+
+![BCD to 7-Segment Circuit](../images/blog/logicom-1/BCDTo7Segment.png)
+
+With **(b)** done, we now need to handle **(a)**: how to split the 8 input bits into the 3 sets of 4 bits that represent the base-10 digits. To accomplish this, let's use the [**Double Dabble** algorithm](https://en.wikipedia.org/wiki/Double_dabble). The reasoning of why the algorithm works is sadly out of scope of this blog post, but this [PDF write-up on why it works](https://olduino.wordpress.com/wp-content/uploads/2015/03/why-does-double-dabble-work.pdf) is a good read for those interested.
+
+We first need a component that adds 3 if the input is more than 4. For example, an input of $5 = 0101_2$ will have an output of $8 = 1000_2$, while an input of $4 = 0100_2$ will be unchanged. The circuit that implements this is as follows.
+
+![+3 if More Than 4 Circuit](../images/blog/logicom-1/BCDAdd3IfMoreThan4.png)
+
+We can then implement the 8-bit to BCD conversion circuit using Double Dabble as follows.
+
+![8-Bit Binary to BCD Circuit](../images/blog/logicom-1/BCDConverter.png)
+
+The outputs are grouped into three parts: hundreds ($H_1$ and $H_0$), tens ($T_3, \dots, T_0$), and ones ($O_3, \dots, O_0$), requiring a total of 10 bits.
+
+We can thus create our **output processor** component:
+
+![Output Processor Circuit](../images/blog/logicom-1/OutputProcessor.png)
+
+Note that, other than the 8-bit input, we have an additional `Signed` flag. When it is on, this component will treat the 8-bits as a signed integer and convert it back accordingly (by adding $-1 = 11111111_{2s}$ to the input, then negating the outputs). We then pass that into the BCD converter, then into the BCD-to-7-segments converter. Note that the `Y3g` output controls the leading 7-segment display: either displaying a negative sign (lighting up only segment `g`) or not.
