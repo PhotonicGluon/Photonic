@@ -131,3 +131,83 @@ So, how do we combine the operations of addition and subtraction into one single
 ![ALU of LogiCom-1](../images/blog/logicom-1/ALU.png)
 
 Notice also the control signal `En`, which is tied to controlled buffers which allows the result of the ALU to be output only when it is set. Since we are making an 8-bit ALU, we don't need to worry about the carry out (`Cout`) value. Don't worry about the `CF` and `ZF` outputs for now; we'll talk about them in a later section.
+
+# Flip-Flops and Registers
+
+We can't call our computer complete without having a way to store values between computations. How can we do that?
+
+We have so far examined logic gates whose outputs are used for further computation. But what if the output of the logic gate is fed back? Consider this arrangement of `NOR` gates:
+
+![An Arrangement of `NOR` Gates](../images/blog/logicom-1/s-r_latch.png)
+
+Here the circuit has 2 inputs $R$ and $S$ as well as two outputs, suggestively named $Q$ and $Q'$ ("not $Q$"). Let's try to examine the behaviour of this circuit by enumerating through all values of $R$ and $S$. For further clarity, we will also track the 'current' value of $Q$ as part of the input.
+
+| $R$ | $S$ | $Q$ (current) | $Q$ (out) | $Q'$ (out) |
+| --- | --- | ------------- | --------- | ---------- |
+| 0   | 0   | 0             | 0         | 1          |
+| 0   | 0   | 1             | 1         | 0          |
+| 0   | 1   | 0             | 1         | 0          |
+| 0   | 1   | 1             | 1         | 0          |
+| 1   | 0   | 0             | 0         | 1          |
+| 1   | 0   | 1             | 0         | 1          |
+| 1   | 1   | 0             | 0         | 0          |
+| 1   | 1   | 1             | 0         | 0          |
+
+We see that, ignoring the last two rows of the table, $Q'$ indeed seems to be the inverted value of $Q$. More interestingly, it seems like $RS=01$ always makes $Q = 1$ (and $Q' = 0$), $RS = 10$ always makes $Q=0$ (and $Q' = 1$), and $RS = 00$ always makes $Q$ be the same as the 'current' value. The only "invalid" input seems to be $RS = 11$ where both $Q$ and $Q'$ are 0s.
+
+This is called an **S-R Latch**, where $S$ is _set_ and $R$ is _reset_, as suggested by the above table. Its **characteristic table** is as follows, where $Q$ denotes the 'current' value of $Q$ and $Q^+$ denotes the next value of $Q$, and X denotes a **don't-care value**, which can be any value we want (either a 0 or a 1).
+
+| $S$ | $R$ | $Q^+$ | Action        |
+| --- | --- | ----- | ------------- |
+| 0   | 0   | Q     | No Change     |
+| 0   | 1   | 0     | Reset         |
+| 1   | 0   | 1     | Set           |
+| 1   | 1   | X     | Invalid State |
+
+An S-R Latch forms the foundation of how we can store data within a circuit.
+
+One extra functionality that we should care about is deciding when the action in the characteristic table should take place. We can thus include an `Clk` (Clock) input along with two `AND` gates to the circuit as follows.
+
+![S-R Flip Flop Circuit](../images/blog/logicom-1/s-r_flip-flop.png)
+
+This is called a **S-R Flip-Flop**. The characteristic table of this circuit is as follows.
+
+| $S$ | $R$ | `Clk` | $Q^+$ | Action        |
+| --- | --- | ----- | ----- | ------------- |
+| X   | X   | 0     | $Q$   | No change     |
+| 0   | 0   | 1     | $Q$   | No Change     |
+| 0   | 1   | 1     | 0     | Reset         |
+| 1   | 0   | 1     | 1     | Set           |
+| 1   | 1   | 1     | X     | Invalid State |
+
+When the `Clk` signal is a 1 (or **high**) the S-R Flip-Flop is enabled and it can function as before. But when the `Clk` signal is a 0 (or **low**) it does nothing. This allows us to conditionally enable/disable the S-R Flip Flop.
+
+However, this S-R Flip-Flop still has a problem: the invalid input of $SR = 11$ is still allowed. In addition, there is now a 'redundant' input of $SR = 00$ when `Clk` is high, which is the same as any input when `Clk` is low. One solution to this problem is to make $R$ the inverse of $S$, i.e. $R = S'$. This is the basis for a **D Flip-Flop**.
+
+![D Flip-Flop Circuit](../images/blog/logicom-1/d_flip-flop.png)
+
+The characteristic table of a D Flip-Flop is as follows.
+
+| $D$ | `Clk` | $D^+$ | Action    |
+| --- | ----- | ----- | --------- |
+| X   | 0     | $D$   | No change |
+| 0   | 1     | 0     | Set       |
+| 1   | 1     | 1     | Reset     |
+
+Now we see that the stored value within the D Flip-Flop can only be changed when the `Clk` goes high. In addition, we have removed the invalid input as well as the redundant input found in the S-R Flip-Flop. This makes D Flip-Flops ideal for storing data. Appropriately, the $D$ input is called the _data_ input.
+
+We're almost ready to create the register component. One more thing that we want to have on the register is to be able to set or reset its value at any time, perhaps through a special signal sent to the component. These are examples of **asynchronous inputs**, as they are commanded independent of the clock. Here we want to include both an asynchronous set input (also known as a **direct set**) and an asynchronous reset input (also known as a **direct reset**) to our D Flip-Flop, like this:
+
+![D Flip-Flop Circuit with Direct Set and Reset](../images/blog/logicom-1/d_flip-flop_with_async.png)
+
+Now the `NOR` gates and the `AND` gates has three inputs. The central input of the two `AND` gates now take in `NOT Set` and `NOT Reset` respectively... NOT Reset`respectively, thus 'disabling' them when we are using one of the asynchronous inputs. The`Reset`signal goes into the top`NOR`gate (thus forcing $Q = 0$) and`Set`goes to the bottom`NOR` gate (thus forcing $Q' = 0$ and making $Q = 1$).
+
+With an understanding on how D Flip-Flops work, we will henceforth use LogiSim-Evolution's built-in D Flip-Flops.
+
+With D Flip-Flops, we can create an 8-bit register component:
+
+![8-bit Register Circuit](../images/blog/logicom-1/register-8bit.png)
+
+Right in the middle we have eight D Flip-Flops, storing the 8 bits of the register. The register takes in eight input bits, labelled $I_7, I_6, \dots, I_0$ where $I_7$ is the **most significant bit** (**MSB**) and $I_0$ is the **least significant bit** (**LSB**), and eight output bits, labelled $O_7, O_6, \dots, O_0$. The values of the inputs can only be read in if the `WriteEnable` signal is enabled and the clock `Clk` is pulsed high[^clock-input-symbol]. Likewise, the values of the D Flip-Flops can only be read out if the `ReadEnable` signal is enabled, though we have 'immediate' outputs $D_7, D_6, \dots, D_0$ for reading the values of the D Flip-Flops at any time. Finally, note that the `Clear` signal is wired to each of the D Flip-Flops' direct reset (i.e., $R$) inputs. This asynchronous input allows us to clear the contents of the 8-bit register without the need of a clock pulse.
+
+[^clock-input-symbol]: The `>` symbol on the side of the component indicates the clock input. It means that the component is triggered when the clock is pulsed high. If there is a bubble next to it (i.e., `o>`), it means that the component is triggered when the clock is pulsed low.
