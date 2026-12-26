@@ -16,8 +16,16 @@ import githubLogo from "@images/icons/github-mark-white.svg";
 import bandcampLogo from "@images/icons/bandcamp-button-circle-line-white.svg";
 import linkedinLogo from "@images/icons/LI-In-Bug.svg";
 
-// Get the current year
-const year = new Date().getFullYear().toString();
+// Get the current datetime
+const date = new Date();
+
+const year = date.getFullYear().toString();
+const month = date.getMonth() + 1; // getMonth() returns 0-11
+const day = date.getDate();
+const hour = date.getHours();
+const minute = date.getMinutes();
+
+const formattedDate = `${year}-${month.toString().padStart(2, "0")}-${day.toString().padStart(2, "0")} ${hour.toString().padStart(2, "0")}:${minute.toString().padStart(2, "0")}`;
 ---
 
 <footer
@@ -36,6 +44,9 @@ const year = new Date().getFullYear().toString();
         </span>
         <span class="block text-xs text-gray-400/90 print:text-xs print:text-gray-700">
             Version <Version />
+        </span>
+        <span class="block text-xs text-gray-400/90 print:hidden">
+            Last updated {formattedDate}
         </span>
         <span class="block text-xs print:hidden">
             <div class="inline-flex gap-8">
