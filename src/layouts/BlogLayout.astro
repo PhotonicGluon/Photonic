@@ -331,8 +331,8 @@ if (post.image !== undefined) {
                         </h4>
                         <p class="text-base leading-tight">
                             Kan, O. K. ({citationDate(post.pubDate)}). <em class="italic">{post.title}</em>.
-                            Photonic. Retrieved
-                            <span id="citation-retrieval-date">{citationDate(new Date(), false)}</span>, from
+                            Photonic. Retrieved{" "}
+                            <span id="citation-retrieval-date">{citationDate(new Date(), false)}</span>, from{" "}
                             <a href={Astro.url}>{Astro.url}</a>
                         </p>
                     </div>
@@ -549,7 +549,7 @@ if (post.image !== undefined) {
 
     /* Code and code blocks */
     #blog-post span[data-rehype-pretty-code-figure] > code {
-        @apply rounded-lg bg-gray-800! px-1 py-0.5 text-gray-100 print:bg-transparent!;
+        @apply rounded-lg bg-gray-800! px-1 py-0.5 text-gray-100 print:bg-gray-100! print:text-gray-800!;
     }
 
     #blog-post figure[data-rehype-pretty-code-figure] > pre,

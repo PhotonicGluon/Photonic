@@ -10,23 +10,6 @@ const project = (await getEntry("projects", "abstract-algebra"))!;
 ---
 
 <ProjectLayout {...project.data}>
-    <Fragment slot="head-scripts">
-        <script
-            is:inline
-            defer
-            src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js"
-            integrity="sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE"
-            crossorigin="anonymous"
-        ></script>
-        <script
-            is:inline
-            defer
-            src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/contrib/auto-render.min.js"
-            integrity="sha384-bjyGPfbij8/NDKJhSGZNP/khQVgtHUE5exjm4Ydllo42FwIgYsdLO2lXGmRBf5Mz"
-            crossorigin="anonymous"
-        ></script>
-    </Fragment>
-
     <KaTeXLoader />
 
     {/* Main description */}
@@ -59,7 +42,7 @@ const project = (await getEntry("projects", "abstract-algebra"))!;
             I hope that this book can accomplish these goals and let readers enjoy the wonders of abstract algebra.
         </p>
         <p>
-            This work is released under a
+            This work is released under a{" "}
             <a href="https://creativecommons.org/licenses/by-sa/4.0/">
                 Creative Commons Attribution-ShareAlike 4.0 International Licence
             </a>
@@ -134,6 +117,7 @@ const project = (await getEntry("projects", "abstract-algebra"))!;
 <script>
     import DOMPurify from "dompurify";
     import $ from "jquery";
+    import renderMathInElement from "katex/contrib/auto-render";
     import { marked } from "marked";
 
     // Helper functions
@@ -193,8 +177,7 @@ const project = (await getEntry("projects", "abstract-algebra"))!;
             $("#latest-release").text(release["name"]);
             $("#changelog").html(DOMPurify.sanitize(marked.parse(body ?? "", { async: false })));
 
-            // @ts-ignore Cannot find name
-            renderMathInElement(document.getElementById("changelog"), {
+            renderMathInElement(document.getElementById("changelog")!, {
                 delimiters: [
                     { left: "$$", right: "$$", display: true },
                     { left: "$", right: "$", display: false },
