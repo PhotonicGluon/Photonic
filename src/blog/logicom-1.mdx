@@ -39,23 +39,23 @@ We can perform operations on a sequence of bits. In particular, there are three 
 
 We can gather the outputs of these three operations in **truth tables**. Their logical symbols are also given below.
 
-![`NOT`, `OR`, and `AND` Gates and their Truth Tables](../images/blog/logicom-1/not-or-and.png)
+![`NOT`, `OR`, and `AND` Gates and their Truth Tables](../images/blog/logicom-1/not-or-and.png "500")
 
 In fact, the three operations `NOT`, `OR`, and `AND` form a **complete set of logic**. That means that those three gates are sufficient to perform any logical operation imaginable.
 
 We can combine these operations to create circuits to evaluate **Boolean functions**. For example, we can negate the output of the `OR` and `AND` gates to create the `NOR` and `NAND` gates as follows:
 
-![`NOR` and `NAND` Gates and their Truth Tables](../images/blog/logicom-1/nor-and-nand.png)
+![`NOR` and `NAND` Gates and their Truth Tables](../images/blog/logicom-1/nor-and-nand.png "400")
 
 The bubble at the end of each of the `NOR` and `NAND` gates indicates that they are the inverted values of `OR` and `AND` respectively.
 
 It is interesting to note that the _single_ operations of `NOR` and `NAND` also form complete sets of logic. In fact, one can create the `NOT`, `OR`, and `AND` gates from `NOR` and `NAND` as follows:
 
-![`NOR` and `NAND` are Complete Sets of Logic](../images/blog/logicom-1/universal-gates.png)
+![`NOR` and `NAND` are Complete Sets of Logic](../images/blog/logicom-1/universal-gates.png "600")
 
 One more important logic gate that we look at here is the **exclusive `OR`** (**`XOR`**) gate, often written as $\oplus$. It is like the `OR` gate, but the input of $A = 1$ and $B = 1$ also outputs 0.
 
-![`XOR` Gate and its Truth Table](../images/blog/logicom-1/xor.png)
+![`XOR` Gate and its Truth Table](../images/blog/logicom-1/xor.png "200")
 
 Logically, $A \oplus B$ is equivalent to $(A' \land B) \lor (A \land B')$.
 
@@ -76,7 +76,7 @@ Let's handle the 1-bit case first. Suppose we have two bits $X$ and $Y$, and we 
 
 If we let the leftmost bit be $C$ and the rightmost bit be $S$, one can observe that $C = A \land B$ and $S = A \oplus B$. What we have just built is called a **half adder**, with $C$ representing the **carry bit** and $S$ being the **sum bit**.
 
-![Half Adder Circuit](../images/blog/logicom-1/half-adder.png)
+![Half Adder Circuit](../images/blog/logicom-1/half-adder.png "300")
 
 Because the sum of two 1-bit outputs could produce a carry, we need to account for that in the actual **full-adder**. It takes three 1-bit inputs, $X$, $Y$, and $Z$ (representing the carry-in), and, like the half-adder, produces a sum $S$ and carry out $C$. The truth table of the full-adder is as follows:
 
@@ -93,7 +93,7 @@ Because the sum of two 1-bit outputs could produce a carry, we need to account f
 
 One observes that $S = (X \oplus Y) \oplus Z$ and $C = (X \land Y) \lor ((X \oplus Y) \land Z)$. In fact, we can make this out of two half-adders and one `AND` gate, with the boxed parts being the half-adders used to make the full-adder.
 
-![Full-Adder Circuit](../images/blog/logicom-1/full-adder.png)
+![Full-Adder Circuit](../images/blog/logicom-1/full-adder.png "350")
 
 How can we extend this to larger integers, say 8-bit integers? Let's consider summing $28 = 00011100_2$ and $181 = 10110101_2$ together. We can use long addition to do this:
 
@@ -110,7 +110,7 @@ Cout: 0
 
 Notice what happens in each column: we take three bits and produce a sum bit, as well as a possible carry bit. In other words, we are just chaining full-adders (abbreviated to `FA`) together to compute the sum. That is, in fact, how we can create a **8-bit ripple-carry adder**: just chain full-adders together until we reach the desired bit length.
 
-![8-bit Ripple-Carry Adder](../images/blog/logicom-1/Adder_8bit.png)
+![8-bit Ripple-Carry Adder](../images/blog/logicom-1/Adder_8bit.png "500")
 
 Now, what about subtraction? Using the idea of two's complement, we could just convert the number to minus by into it's two's complement representation and then perform addition as per normal. For example, say we want to compute $123 - 45$. First, convert $-45$ into its two's complement representation: $-00101101_{2} = (11010010_2 + 1)_{2s} = 11010011_{2s}$. Then we perform regular 8-bit binary addition of $123 + (-45)$:
 
@@ -128,7 +128,7 @@ Note that the sum $01001110_2 = 78$ is exactly the answer to $123-45$, we just n
 
 So, how do we combine the operations of addition and subtraction into one single 8-bit ALU? Well, we need a way to conditionally invert the second input and add one when we want to do subtraction. We can do this by passing each of the bits of the second input to an `XOR` gate: this will perform the conditional inversion when a control signal `Sub` is on.
 
-![ALU of LogiCom-1](../images/blog/logicom-1/ALU.png)
+![ALU of LogiCom-1](../images/blog/logicom-1/ALU.png "600")
 
 Notice also the control signal `En`, which is tied to controlled buffers which allows the result of the ALU to be output only when it is set. Since we are making an 8-bit ALU, we don't need to worry about the carry out (`Cout`) value. Don't worry about the `CF` and `ZF` outputs for now; we'll talk about them in a later section.
 
@@ -138,7 +138,7 @@ We can't call our computer complete without having a way to store values between
 
 We have so far examined logic gates whose outputs are used for further computation. But what if the output of the logic gate is fed back? Consider this arrangement of `NOR` gates:
 
-![An Arrangement of `NOR` Gates](../images/blog/logicom-1/s-r_latch.png)
+![An Arrangement of `NOR` Gates](../images/blog/logicom-1/s-r_latch.png "300")
 
 Here the circuit has 2 inputs $R$ and $S$ as well as two outputs, suggestively named $Q$ and $Q'$ ("not $Q$"). Let's try to examine the behaviour of this circuit by enumerating through all values of $R$ and $S$. For further clarity, we will also track the 'current' value of $Q$ as part of the input.
 
@@ -168,7 +168,7 @@ An S-R Latch forms the foundation of how we can store data within a circuit.
 
 One extra functionality that we should care about is deciding when the action in the characteristic table should take place. We can thus include an `Clk` (Clock) input along with two `AND` gates to the circuit as follows.
 
-![S-R Flip Flop Circuit](../images/blog/logicom-1/s-r_flip-flop.png)
+![S-R Flip Flop Circuit](../images/blog/logicom-1/s-r_flip-flop.png "300")
 
 This is called a **S-R Flip-Flop**. The characteristic table of this circuit is as follows.
 
@@ -184,7 +184,7 @@ When the `Clk` signal is a 1 (or **high**) the S-R Flip-Flop is enabled and it c
 
 However, this S-R Flip-Flop still has a problem: the invalid input of $SR = 11$ is still allowed. In addition, there is now a 'redundant' input of $SR = 00$ when `Clk` is high, which is the same as any input when `Clk` is low. One solution to this problem is to make $R$ the inverse of $S$, i.e. $R = S'$. This is the basis for a **D Flip-Flop**.
 
-![D Flip-Flop Circuit](../images/blog/logicom-1/d_flip-flop.png)
+![D Flip-Flop Circuit](../images/blog/logicom-1/d_flip-flop.png "300")
 
 The characteristic table of a D Flip-Flop is as follows.
 
@@ -198,7 +198,7 @@ Now we see that the stored value within the D Flip-Flop can only be changed when
 
 We're almost ready to create the register component. One more thing that we want to have on the register is to be able to set or reset its value at any time, perhaps through a special signal sent to the component. These are examples of **asynchronous inputs**, as they are commanded independent of the clock. Here we want to include both an asynchronous set input (also known as a **direct set**) and an asynchronous reset input (also known as a **direct reset**) to our D Flip-Flop, like this:
 
-![D Flip-Flop Circuit with Direct Set and Reset](../images/blog/logicom-1/d_flip-flop_with_async.png)
+![D Flip-Flop Circuit with Direct Set and Reset](../images/blog/logicom-1/d_flip-flop_with_async.png "350")
 
 Now the `NOR` gates and the `AND` gates has three inputs. The central input of the two `AND` gates now take in `NOT Set` and `NOT Reset` respectively... NOT Reset`respectively, thus 'disabling' them when we are using one of the asynchronous inputs. The`Reset`signal goes into the top`NOR`gate (thus forcing $Q = 0$) and`Set`goes to the bottom`NOR` gate (thus forcing $Q' = 0$ and making $Q = 1$).
 
@@ -206,7 +206,7 @@ With an understanding on how D Flip-Flops work, we will henceforth use LogiSim-E
 
 With D Flip-Flops, we can create an 8-bit register component:
 
-![8-bit Register Circuit](../images/blog/logicom-1/register-8bit.png)
+![8-bit Register Circuit](../images/blog/logicom-1/register-8bit.png "400")
 
 Right in the middle we have eight D Flip-Flops, storing the 8 bits of the register. The register takes in eight input bits, labelled $I_7, I_6, \dots, I_0$ where $I_7$ is the **most significant bit** (**MSB**) and $I_0$ is the **least significant bit** (**LSB**), and eight output bits, labelled $O_7, O_6, \dots, O_0$. The values of the inputs can only be read in if the `WriteEnable` signal is enabled and the clock `Clk` is pulsed high[^clock-input-symbol]. Likewise, the values of the D Flip-Flops can only be read out if the `ReadEnable` signal is enabled, though we have 'immediate' outputs $D_7, D_6, \dots, D_0$ for reading the values of the D Flip-Flops at any time. Finally, note that the `Clear` signal is wired to each of the D Flip-Flops' direct reset (i.e., $R$) inputs. This asynchronous input allows us to clear the contents of the 8-bit register without the need of a clock pulse.
 
@@ -216,7 +216,7 @@ Right in the middle we have eight D Flip-Flops, storing the 8 bits of the regist
 
 Our simple 8-bit register can be used as a 1-byte **Static Random Access Memory** (**SRAM**) component:
 
-![1-Byte SRAM Circuit](../images/blog/logicom-1/SRAM_1B.png)
+![1-Byte SRAM Circuit](../images/blog/logicom-1/SRAM_1B.png "350")
 
 Note that the outputs $D_7, \dots, D_0$ of the register are just used for peeking at the internal state of the register.
 
@@ -240,7 +240,7 @@ we therefore derive that
 
 We can thus create the following circuit for the 2-to-4 line decoder.
 
-![2-to-4 Line Decoder Circuit](../images/blog/logicom-1/Decoder_2x4_no-enable.png)
+![2-to-4 Line Decoder Circuit](../images/blog/logicom-1/Decoder_2x4_no-enable.png "250")
 
 We would also like to conditionally enable the decoder using an enable (`En`) input. In other words, if `En = 0` then all outputs should be 0, otherwise the selected output is a 1. To do this, we can simply add the enable input to all the `AND`s for the outputs:
 
@@ -251,7 +251,7 @@ We would also like to conditionally enable the decoder using an enable (`En`) in
 
 And so our 2-to-4 line decoder with enable circuit looks like this:
 
-![2-to-4 Line Decoder With Enable Circuit](../images/blog/logicom-1/Decoder_2x4.png)
+![2-to-4 Line Decoder With Enable Circuit](../images/blog/logicom-1/Decoder_2x4.png "300")
 
 Its truth table is as follows:
 
@@ -265,13 +265,13 @@ Its truth table is as follows:
 
 So how do we build larger decoders, like a **3-to-8 line decoder with enable**? Well, we can just make it out of two 2-to-4 line decoders as follows.
 
-![3-to-8 Line Decoder With Enable Circuit](../images/blog/logicom-1/Decoder_3x8.png)
+![3-to-8 Line Decoder With Enable Circuit](../images/blog/logicom-1/Decoder_3x8.png "350")
 
 We see that when `En = 0` both 2-to-4 line decoders are disabled and thus all outputs are 0. When `En = 1`, if $X_2 = 0$ then the bottom decoder (responsible for $Y_3, \dots, Y_0$) becomes enabled. If instead $X_2 = 1$ then the top decoder (responsible for $Y_7, \dots, Y_4$) becomes enabled. In summary, we can conditionally enable/disable the 2-to-4 line decoders to select whether we want $Y_7, \dots, Y_4$ to be decoded or $Y_3, \dots, Y_0$ to be decoded, creating a 3-to-8 line decoder with enable.
 
 We can apply the same principle to make a 4-to-16 line decoder with enable as follows.
 
-![4-to-16 Line Decoder With Enable Circuit](../images/blog/logicom-1/Decoder_4x16.png)
+![4-to-16 Line Decoder With Enable Circuit](../images/blog/logicom-1/Decoder_4x16.png "350")
 
 Like with the 3-to-8 line decoder, the MSB $X_3$ controls which of the two decoders gets activated.
 
@@ -289,7 +289,7 @@ With our memory constructed, what's next? Well, when our computer is running, we
 
 There are many ways to create the PC, but we'll take a look at one that uses **J-K Flip-Flops**. These are the cousins of S-R flip flops, and whose circuits are as follows[^jk-flip-flop-alt].
 
-![J-K Flip-Flop Circuit](../images/blog/logicom-1/j-k_flip-flop.png)
+![J-K Flip-Flop Circuit](../images/blog/logicom-1/j-k_flip-flop.png "300")
 
 [^jk-flip-flop-alt]: There is another design of J-K flip-flops which uses only two pairs of `NAND` / `NOR` gates, and which can be considered as the standard design. However the circuit presented here seems more intuitive than the standard circuit.
 
@@ -320,19 +320,19 @@ Therefore, the characteristic table of the J-K flip-flop is as follows.
 
 We can also add the asynchronous direct set and direct reset inputs to the J-K flip-flop. Luckily, all we need to do is to tie those asynchronous inputs to the D flip-flop's asynchronous inputs (denoted `S` and `R` for direct set and reset respectively):
 
-![J-K Flip-Flop With Asynchronous Inputs](../images/blog/logicom-1/j-k_flip-flop_with_async.png)
+![J-K Flip-Flop With Asynchronous Inputs](../images/blog/logicom-1/j-k_flip-flop_with_async.png "350")
 
 So how do we create the PC using J-K flip-flops? Well, consider this chain of flip-flops:
 
-![Chain of J-K Flip-Flops](../images/blog/logicom-1/binary_counter.png)
+![Chain of J-K Flip-Flops](../images/blog/logicom-1/binary_counter.png "350")
 
 When `Clk` is pulsed once (i.e., low to high to low again), the value of the leftmost J-K flip-flop is toggled once since both the $J$ and $K$ inputs are 1. As a result, the $Q'$ value of the leftmost J-K flip-flop toggles from 1 to a 0. When `Clk` is pulsed again, the $Q'$ changes back from a 0 to a 1, which triggers a toggle in the next J-K flip-flop, making its $Q'$ change from a 1 to a 0. After two more `Clk` pulses, its $Q'$ changes from a 0 to a 1, causing the following J-K flip-flop to toggle. In effect, as we go from left to right, the J-K flip-flops are toggled half as often as the previous one. Taken all together, it functions like a 4-bit counter.
 
-![Counter in Action](../images/blog/logicom-1/binary_counter.gif)
+![Counter in Action](../images/blog/logicom-1/binary_counter.gif "400")
 
 Of course, we want the counter to support a few more operations. We can replace the constant 1 in the original counter with an enable signal (`En`), thus enabling the counter when `En` is a 1. We can add controlled buffers tied to the intermediate output and controlled by the read enable signal (`RE`), thus allowing the value of the counter to be read only when `RE` is 1. We can also let the counter take in 'initial' values $I_3, I_2, I_1, I_0$, controlled by the write enable signal (`WE`), passing their value to the corresponding J-K flip-flop's direct reset/set inputs when the input value is a 0/1 (respectively). Lastly, we can force the counter to be cleared via a clear signal (`Clr`). Our 4-bit counter thus becomes:
 
-![4-bit Counter Circuit](../images/blog/logicom-1/Counter_4bit.png)
+![4-bit Counter Circuit](../images/blog/logicom-1/Counter_4bit.png "500")
 
 This 4-bit counter is primarily used in the PC, but that's not the only place that it'll appear. We will see where it shows up later.
 
@@ -342,7 +342,7 @@ What's the use of all these components of there's no way to _see_ what the resul
 
 The classic output display of yore would be the **7-segment display**. LogiSim uses the TIL321 correspondence for the ports:
 
-![7-Segment Display With Labelled Ports](../images/blog/logicom-1/io-segs.png)
+![7-Segment Display With Labelled Ports](../images/blog/logicom-1/io-segs.png "150")
 
 The 7-segment display consists of 7 segments (wow) and a decimal point, each of which can be switched either on or off to create letters and numbers. For our purposes, we can use four 7-segment displays to create a display for unsigned numbers 0 to 255, as well as the signed numbers -128 to 127. But to do that, we need a way to break up the 8 output bits into **(a)** the individual base-10 digits and **(b)** the signals that drive the 7 segment displays.
 
@@ -371,17 +371,17 @@ X3 X2 X1 X0 | Ya Yb Yc Yd Ye Yf Yg
 
 The 4 bits that represent each of the 10 base-10 digits are in **Binary Coded Decimal** (**BCD**) code. The other 6 inputs (representing 11 to 15 in decimal) will not appear as inputs to the circuit, so we don't care about their outputs. Helpfully, we can use LogiSim's "Build Circuit" function to construct the circuit that implements the BCD to 7-segment converter, as follows:
 
-![BCD to 7-Segment Circuit](../images/blog/logicom-1/BCDTo7Segment.png)
+![BCD to 7-Segment Circuit](../images/blog/logicom-1/BCDTo7Segment.png "250")
 
 With **(b)** done, we now need to handle **(a)**: how to split the 8 input bits into the 3 sets of 4 bits that represent the base-10 digits. To accomplish this, let's use the [**Double Dabble** algorithm](https://en.wikipedia.org/wiki/Double_dabble). The reasoning of why the algorithm works is sadly out of scope of this blog post, but this [PDF write-up on why it works](https://olduino.wordpress.com/wp-content/uploads/2015/03/why-does-double-dabble-work.pdf) is a good read for those interested.
 
 We first need a component that adds 3 if the input is more than 4. For example, an input of $5 = 0101_2$ will have an output of $8 = 1000_2$, while an input of $4 = 0100_2$ will be unchanged. The circuit that implements this is as follows.
 
-![+3 if More Than 4 Circuit](../images/blog/logicom-1/BCDAdd3IfMoreThan4.png)
+![+3 if More Than 4 Circuit](../images/blog/logicom-1/BCDAdd3IfMoreThan4.png "300")
 
 We can then implement the 8-bit to BCD conversion circuit using Double Dabble as follows.
 
-![8-Bit Binary to BCD Circuit](../images/blog/logicom-1/BCDConverter.png)
+![8-Bit Binary to BCD Circuit](../images/blog/logicom-1/BCDConverter.png "600")
 
 The outputs are grouped into three parts: hundreds ($H_1$ and $H_0$), tens ($T_3, \dots, T_0$), and ones ($O_3, \dots, O_0$), requiring a total of 10 bits.
 
@@ -421,7 +421,7 @@ To implement such a circuit is way too tedious, so we will use a **read-only mem
 
 In summary, our instruction decoder circuit will look something like this:
 
-![Instruction Decoder Circuit](../images/blog/logicom-1/InstructionDecoder.png)
+![Instruction Decoder Circuit](../images/blog/logicom-1/InstructionDecoder.png "500")
 
 We take in the 4 opcode bits ($\texttt{Op}_3, \dots, \texttt{Op}_0$), the 2 flags (`CF` and `ZF`), and the 3 sequence bits to form the address to access within the ROM. The 16-bit value returned by the ROM is then split into the 16 control signals needed. To generate the 3 sequence bits, a counter like the PC is used, taking in the `Clk` and `Clear` signals. Note that the outputs $S_7, \dots, S_0$ are there to see where in the instruction sequence we are processing. Note also that the output of $S_5$ is passed to an `OR` gate which controls whether the counter is cleared. We will see why 6 steps is sufficient to run all instructions. We also leave the ROM data blank for now &mdash; we'll fill it in later after we decide on the instructions to run.
 
