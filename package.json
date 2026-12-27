@@ -8,7 +8,7 @@
         "prod": "python3 -m http.server -d dist",
         "preview": "astro preview --host",
         "astro": "astro",
-        "format": "prettier --write .",
+        "prettify": "pnpm exec prettier --write .",
         "gen-shader": "python3 scripts/gen_shader.py"
     },
     "dependencies": {
