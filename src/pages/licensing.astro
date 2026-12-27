@@ -1,9 +1,7 @@
 ---
-import { readFileSync } from "fs";
-
 import SEO from "@components/top/SEO.astro";
-
 import MainLayout from "@layouts/MainLayout.astro";
+import { readFileSync } from "fs";
 
 // Read the license files
 const licenseMain = readFileSync("LICENSE", "utf-8").trimEnd();

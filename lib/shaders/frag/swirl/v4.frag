@@ -6,8 +6,6 @@ precision highp float;
 uniform float iTime;          // Current time in seconds
 uniform vec3 iResolution;     // Viewport resolution (width, height, pixel ratio)
 
-uniform sampler2D iChannel1;  // Input texture
-
 // User-controllable parameters
 #define PIXELATED false            // Toggle for pixelation effect
 #define PIXELATION_FACTOR 4.0    // Factor to use for the pixelation effect, larger means more pixelated
@@ -16,7 +14,7 @@ uniform sampler2D iChannel1;  // Input texture
 #define OFFSET vec2(0.0, 0.0)               // Initial UV offset vector
 #define SCALE 1.0               // UV scaling factor
 
-#define TIME_OFFSET 75.0         // Initial offset for the time
+#define TIME_OFFSET 75.0          // Initial offset for the time
 
 #define APPLY_SWIRL true           // Whether to apply the rotation effect
 #define SWIRL_AMOUNT 1.25         // Amount of swirling
@@ -38,7 +36,7 @@ uniform sampler2D iChannel1;  // Input texture
 #define COLOUR_SHINE 5.0         // Shine factor, lower = more shine
 
 #define ANTIALIASING true         // Toggle for antialiasing
-#define ANTIALIASING_LEVEL 2.0   // Level of antialiasing to apply
+#define ANTIALIASING_LEVEL 1.0   // Level of antialiasing to apply
 #define ANTIALIASING_RADIUS 0.75  // Radius to sample points for antialiasing
 
 // CONSTANTS
@@ -56,31 +54,16 @@ out vec4 outColour;
  * @return initial UV as a 2D vector
  */
 vec2 getInitialUV(vec2 fragCoord) {
-    vec2 center = iResolution.xy / 2.0f;
+    vec2 res = iResolution.xy;
+    float fit = mix(1.0f / length(res), 1.0f / max(res.x, res.y), ASPECT_RATIO_FIX);
+    vec2 uv = (fragCoord - 0.5f * res) * fit - OFFSET;
 
-    // Calculate texture scaling to maintain aspect ratio
-    vec2 texSize = vec2(textureSize(iChannel1, 0));
-    vec2 texSizeRatio = texSize / iResolution.xy;
-    float minTexSizeRatio = min(texSizeRatio.x, texSizeRatio.y);
-
-    // Scale pixel coordinates to match texture size while maintaining aspect ratio
-    vec2 scaledPx = (((fragCoord - center) * minTexSizeRatio) / (texSizeRatio * IMAGE_SCALE)) + center;
-    vec2 uv = scaledPx * texSizeRatio;
-    vec2 uvScaled = uv / texSize;
-
-    // Mix with aspect ratio UV
-    vec2 basicUV = (fragCoord - center) / length(iResolution.xy);
-    vec2 mixedUV = mix(basicUV, uvScaled, ASPECT_RATIO_FIX) - OFFSET;
-
-    // Apply pixelation
     if(PIXELATED) {
-        float pixelSize = pow(1.5f, 20.0f - PIXELATION_FACTOR);
-        mixedUV = floor((mixedUV * pixelSize)) / pixelSize;
+        float n = pow(1.5f, 20.0f - PIXELATION_FACTOR);
+        float shift = 0.5f * ASPECT_RATIO_FIX;  // Keeps the same pixel grid
+        uv = floor((uv + shift) * n) / n - shift;
     }
-
-    // Shift UV to middle and scale
-    float midpointOffset = 0.5f * ASPECT_RATIO_FIX;
-    return (mixedUV - midpointOffset) * SCALE;
+    return uv * SCALE;
 }
 
 /**
@@ -90,16 +73,17 @@ vec2 getInitialUV(vec2 fragCoord) {
  * @return modified UV coordinate
  */
 vec2 applySwirl(vec2 uv) {
-    float uvLen = length(uv);  // Length of UV
-
     // Calculate rotation angle based on time and user parameters
     float time = (iTime * SPIN_EASE * -0.1f * SWIRL_SPEED) + TIME_OFFSET;  // Make swirl anticlockwise
-    float newPixelAngle = (atan(uv.y, uv.x)) + time - SPIN_EASE * 20.0f * (SWIRL_AMOUNT * uvLen + (1.0f - SWIRL_AMOUNT));
+    float theta = time - SPIN_EASE * 20.0f * (SWIRL_AMOUNT * length(uv) + (1.0f - SWIRL_AMOUNT));
 
-    // Calculate center point and apply swirl transformation
-    vec2 mid = (iResolution.xy / length(iResolution.xy)) / 2.0f;
-    vec2 newUV = vec2((uvLen * cos(newPixelAngle) + mid.x), (uvLen * sin(newPixelAngle) + mid.y)) - mid;
-    return newUV;
+    // Create rotation matrix
+    float c = cos(theta);
+    float s = sin(theta);
+    mat2 rotMatrix = mat2(c, s, -s, c);
+
+    // Apply matrix to original uv
+    return rotMatrix * uv;
 }
 
 /*
@@ -204,16 +188,18 @@ void main() {
         return;
     }
 
-    // Apply antialiasing
-    // (Adapted from https://www.shadertoy.com/view/wtjfRV by Greg Rostami)
-    float step = 1.0f / ANTIALIASING_LEVEL;
+    // Apply antialiasing using an n x n rotated grid
+    int n = int(ANTIALIASING_LEVEL) + 1;  // n = 1 is the same as no antialiasing
+    float fn = float(n);
+    mat2 rotateGrid = mat2(fn, 1.0f, -1.0f, fn) / fn;
 
-    vec4 finalColour = vec4(0);
-    for(float x = -ANTIALIASING_RADIUS; x < ANTIALIASING_RADIUS; x += step) {
-        for(float y = -ANTIALIASING_RADIUS; y < ANTIALIASING_RADIUS; y += step) {
-            finalColour += min(getFinalColour(gl_FragCoord.xy + vec2(x, y)), 1.0f);
+    vec4 sum = vec4(0);
+    for(int i = 0; i < n; i++) {
+        for(int j = 0; j < n; j++) {
+            vec2 cell = (vec2(i, j) + 0.5f) / fn - 0.5f;  // in [-0.5, 0.5]
+            vec2 offset = rotateGrid * cell * 2.0f * ANTIALIASING_RADIUS;
+            sum += min(getFinalColour(gl_FragCoord.xy + offset), 1.0f);
         }
     }
-    finalColour /= (4.0f * ANTIALIASING_RADIUS * ANTIALIASING_RADIUS) * (ANTIALIASING_LEVEL * ANTIALIASING_LEVEL);
-    outColour = finalColour;
+    outColour = sum / (fn * fn);
 }

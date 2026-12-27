@@ -1,10 +1,10 @@
 ---
 import type { ImageMetadata } from "astro";
-import { Image, inferRemoteSize } from "astro:assets";
-import { readFileSync } from "fs";
-import type { HTMLAttributes } from "astro/types";
 // @ts-ignore
 import { imageMetadata } from "astro/assets/utils";
+import type { HTMLAttributes } from "astro/types";
+import { Image, inferRemoteSize } from "astro:assets";
+import { readFileSync } from "fs";
 
 // Define props
 interface RequiredProps {
@@ -35,10 +35,8 @@ if (typeof src === "string") {
 }
 ---
 
-{
-    typeof src === "string" ? (
-        <Image src={src} alt={alt} width={metadata?.width!} height={metadata?.height!} {...attributes} />
-    ) : (
-        <Image src={src} alt={alt} {...attributes} />
-    )
-}
+{typeof src === "string" ? (
+    <Image src={src} alt={alt} width={metadata?.width!} height={metadata?.height!} {...attributes} />
+) : (
+    <Image src={src} alt={alt} {...attributes} />
+)}

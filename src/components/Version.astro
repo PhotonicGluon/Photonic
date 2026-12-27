@@ -1,6 +1,6 @@
 ---
-import { readPackage } from "read-pkg";
 import git from "git-last-commit";
+import { readPackage } from "read-pkg";
 
 // Get main package version
 const pkg = await readPackage();
@@ -17,4 +17,6 @@ function getCurrentCommitHash(): Promise<string> {
 const commit = await getCurrentCommitHash();
 ---
 
-<span class="font-mono" title={commit}>{version}</span>
+<span class="font-mono" title={commit}>
+    {version}
+</span>

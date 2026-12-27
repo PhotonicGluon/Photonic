@@ -1,6 +1,6 @@
 ---
-import type { ImageMetadata } from "astro";
 import UnifiedImage from "@components/generic/UnifiedImage.astro";
+import type { ImageMetadata } from "astro";
 
 // Define props
 export interface Props {
@@ -15,20 +15,15 @@ const { src, alt } = Astro.props;
 
 {/* Actual figure */}
 <figure class="group image-wrapper flex flex-col items-center">
-    <picture
-        class="flex flex-col items-center transition-transform duration-300 ease-in-out not-print:translate-x-(--shift-x) not-print:translate-y-(--shift-y) group-[&.clicked]:not-print:absolute group-[&.clicked]:not-print:z-110 group-[&.clicked]:not-print:px-10 hover:cursor-zoom-in group-[&.clicked]:not-print:hover:cursor-zoom-out"
-    >
+    <picture class="flex flex-col items-center transition-transform duration-300 ease-in-out not-print:translate-x-(--shift-x) not-print:translate-y-(--shift-y) group-[&.clicked]:not-print:absolute group-[&.clicked]:not-print:z-110 hover:cursor-zoom-in group-[&.clicked]:not-print:hover:cursor-zoom-out">
         <UnifiedImage
             src={src}
             alt={alt}
             class="h-auto rounded-3xl transition-transform duration-300 ease-in-out not-print:scale-(--scale-factor)"
             loading="lazy"
         />
-        <div class="hidden h-[80vh] w-screen max-w-screen-md px-10"></div>
     </picture>
-    <figcaption class="block text-base text-gray-500 group-[&.clicked]:not-print:hidden">
-        {alt}
-    </figcaption>
+    <figcaption class="block text-base text-gray-500 group-[&.clicked]:not-print:hidden">{alt}</figcaption>
 </figure>
 
 {/* Handle clicks */}
@@ -58,17 +53,17 @@ const { src, alt } = Astro.props;
     document.querySelectorAll(".image-wrapper").forEach((element) => {
         const wrapper = $(element);
         const picture = wrapper.children("picture");
-        const scaleReferenceElem = picture.children("div");
 
         const width = picture.width()!;
         const height = picture.height()!;
 
-        let scaleFactor = Math.min(scaleReferenceElem.width()! / width, scaleReferenceElem.height()! / height);
-        if (scaleFactor < 1) {
-            scaleFactor = 1;
-        }
-
         function handleZoom() {
+            const MARGIN = 40;
+            const scaleFactor = Math.max(
+                1,
+                Math.min((windowElem.width()! - 2 * MARGIN) / width, (windowElem.height()! * 0.8) / height),
+            );
+
             // Compute image's position relative to viewport edges
             const imagePos = picture.position()!;
             const imageX = imagePos.left + leftOffset;

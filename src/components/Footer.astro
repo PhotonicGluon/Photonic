@@ -1,6 +1,9 @@
 ---
 import Version from "@components/Version.astro";
 import IconLink from "@components/generic/IconLink.astro";
+import linkedinLogo from "@images/icons/LI-In-Bug.svg";
+import bandcampLogo from "@images/icons/bandcamp-button-circle-line-white.svg";
+import githubLogo from "@images/icons/github-mark-white.svg";
 
 export interface Props {
     /** Optional CSS class(es) to apply to the footer */
@@ -11,13 +14,16 @@ export interface Props {
 
 const { class: className, style } = Astro.props;
 
-// Import social icons
-import githubLogo from "@images/icons/github-mark-white.svg";
-import bandcampLogo from "@images/icons/bandcamp-button-circle-line-white.svg";
-import linkedinLogo from "@images/icons/LI-In-Bug.svg";
+// Get the current datetime
+const date = new Date();
 
-// Get the current year
-const year = new Date().getFullYear().toString();
+const year = date.getFullYear().toString();
+const month = date.getMonth() + 1; // getMonth() returns 0-11
+const day = date.getDate();
+const hour = date.getHours();
+const minute = date.getMinutes();
+
+const formattedDate = `${year}-${month.toString().padStart(2, "0")}-${day.toString().padStart(2, "0")} ${hour.toString().padStart(2, "0")}:${minute.toString().padStart(2, "0")}`;
 ---
 
 <footer
@@ -31,12 +37,11 @@ const year = new Date().getFullYear().toString();
             <IconLink platform="Bandcamp" url="https://melodicgluon.bandcamp.com/" icon={bandcampLogo} />
             <IconLink platform="LinkedIn" url="https://www.linkedin.com/in/kan-onn-kit" icon={linkedinLogo} />
         </ul>
-        <span class="block text-sm">
-            Copyright &copy; {year} PhotonicGluon
-        </span>
+        <span class="block text-sm">Copyright &copy; {year} PhotonicGluon</span>
         <span class="block text-xs text-gray-400/90 print:text-xs print:text-gray-700">
             Version <Version />
         </span>
+        <span class="block text-xs text-gray-400/90 print:hidden">Last updated {formattedDate}</span>
         <span class="block text-xs print:hidden">
             <div class="inline-flex gap-8">
                 <a href="https://github.com/PhotonicGluon/Photonic">Source Code</a>
@@ -45,7 +50,10 @@ const year = new Date().getFullYear().toString();
             </div>
         </span>
         <span class="hidden text-2xs text-gray-700 print:block">
-            Printed on <span class="font-mono" id="print-timestamp">TIMESTAMP</span>
+            Printed on{" "}
+            <span class="font-mono" id="print-timestamp">
+                TIMESTAMP
+            </span>
         </span>
     </div>
 </footer>

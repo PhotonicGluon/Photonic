@@ -1,13 +1,10 @@
 ---
-import { getCollection } from "astro:content";
-
-import { toProject } from "@lib/projects/project";
-
 import ProjectFilters from "@components/projects/ProjectFilters";
 import ProjectList from "@components/projects/ProjectList";
 import SEO from "@components/top/SEO.astro";
-
 import MainLayout from "@layouts/MainLayout.astro";
+import { toProject } from "@lib/projects/project";
+import { getCollection } from "astro:content";
 
 // Update project items store
 const rawProjects = await getCollection("projects");
@@ -42,14 +39,10 @@ const projects = rawProjects.map((rawProject) => toProject(rawProject.data));
     </Fragment>
 
     {/* Main stuff */}
-    <section
-        class="grid grid-cols-1 divide-y-2 divide-solid divide-gray-500 lg:grid-cols-5 lg:divide-x-2 lg:divide-y-0 print:block"
-    >
+    <section class="grid grid-cols-1 divide-y-2 divide-solid divide-gray-500 lg:grid-cols-5 lg:divide-x-2 lg:divide-y-0 print:block">
         {/* Project search/filters */}
         <div class="h-36 pb-4 md:h-44 lg:h-full lg:pr-3 lg:pb-0 print:hidden">
-            <div
-                class="col-span-1 col-start-1 self-start motion-safe:delay-200 motion-safe:duration-500 motion-safe:animate-in motion-safe:fade-in motion-safe:fill-mode-backwards lg:sticky lg:top-3 motion-safe:lg:slide-in-from-left-4"
-            >
+            <div class="col-span-1 col-start-1 self-start motion-safe:delay-200 motion-safe:duration-500 motion-safe:animate-in motion-safe:fade-in motion-safe:fill-mode-backwards lg:sticky lg:top-3 motion-safe:lg:slide-in-from-left-4">
                 <ProjectFilters ids={projectIDs} projects={projects} client:load />
             </div>
         </div>

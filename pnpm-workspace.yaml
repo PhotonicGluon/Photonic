@@ -2,7 +2,15 @@ allowBuilds:
     sharp: true
 
 minimumReleaseAge: 7200 # 5 days, expressed in minutes
-minimumReleaseAgeExclude: []
+minimumReleaseAgeExclude:
+    [
+        "@astrojs/internal-helpers@0.14.1",
+        "@astrojs/markdown-satteri@0.5.1",
+        "@astrojs/mdx@8.2.1",
+        "@astrojs/runtime@0.1.5",
+        "@astrojs/vite-plugin-astro@0.1.8",
+        astro@7.5.3,
+    ]
 
 catalog:
     tailwindcss: ^4.3.5
@@ -11,5 +19,5 @@ overrides:
     katex: ^0.19.1
     # Security overrides
     css-what@>=2.0.0 <8.1.0: ^8.1.0
-    minimatch@>=11.0.6 <=11.0.9: ^11.0.10
-    semver@>=6.0.0 <7.8.6: ^7.8.6
+    domutils@>=1.0.0 <=4.0.2: ^4.1.0
+    parse5@>=7.0.0 <8.1.1: ^8.1.1

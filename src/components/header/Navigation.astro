@@ -25,7 +25,10 @@ const FLATTENED_NAV_ITEMS: NavItem[] = NAV_ITEMS.flatMap((item) => [item, ...(it
         stroke="currentColor"
         class="relative top-1/2 ml-auto size-6 -translate-y-1/2"
     >
-        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"
+        <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"
         ></path>
     </svg>
 </div>
@@ -52,9 +55,7 @@ const FLATTENED_NAV_ITEMS: NavItem[] = NAV_ITEMS.flatMap((item) => [item, ...(it
             id="slideover"
         >
             {/* Mobile close button */}
-            <div
-                class="toggle-slideover absolute top-0 right-0 mt-8 mr-8 flex size-12 cursor-pointer items-center justify-center text-gray-400 hover:text-gray-300 focus:text-gray-300 md:hidden"
-            >
+            <div class="toggle-slideover absolute top-0 right-0 mt-8 mr-8 flex size-12 cursor-pointer items-center justify-center text-gray-400 hover:text-gray-300 focus:text-gray-300 md:hidden">
                 <svg
                     xmlns="http://www.w3.org/2000/svg"
                     fill="none"
@@ -68,54 +69,48 @@ const FLATTENED_NAV_ITEMS: NavItem[] = NAV_ITEMS.flatMap((item) => [item, ...(it
             </div>
 
             {/* Navigation list */}
-            <div
-                class="mt-24 mr-11 grid grid-cols-1 place-items-end gap-4 md:mt-0 md:mr-0 md:flex md:h-12 md:w-auto md:items-center md:gap-8"
-            >
-                {
-                    NAV_ITEMS.map(({ text, href, children }) => (
-                        <div class="group relative hidden md:block">
-                            <a
-                                class="nav-item w-min text-2xl md:inline-block md:py-0 md:text-xl md:last:px-0 xl:text-2xl"
-                                href={href}
-                                aria-label={text}
-                            >
-                                {text}
-                            </a>
+            <div class="mt-24 mr-11 grid grid-cols-1 place-items-end gap-4 md:mt-0 md:mr-0 md:flex md:h-12 md:w-auto md:items-center md:gap-8">
+                {NAV_ITEMS.map(({ text, href, children }) => (
+                    <div class="group relative hidden md:block">
+                        <a
+                            class="nav-item w-min text-2xl md:inline-block md:py-0 md:text-xl md:last:px-0 xl:text-2xl"
+                            href={href}
+                            aria-label={text}
+                        >
+                            {text}
+                        </a>
 
-                            {children && (
-                                <>
-                                    {/* Dropdown for desktop */}
-                                    <div class="invisible absolute top-full left-0 mt-2 rounded-lg bg-gray-900 opacity-0 shadow-lg transition-all duration-200 *:rounded-lg group-hover:visible group-hover:opacity-100 md:block">
-                                        {children.map((child) => (
-                                            <a
-                                                class="nav-item block w-full px-4 py-2 text-sm hover:bg-gray-800"
-                                                href={child.href}
-                                                aria-label={child.text}
-                                            >
-                                                {child.text}
-                                            </a>
-                                        ))}
-                                    </div>
-                                </>
-                            )}
-                        </div>
-                    ))
-                }
+                        {children && (
+                            <>
+                                {/* Dropdown for desktop */}
+                                <div class="invisible absolute top-full left-0 mt-2 rounded-lg bg-gray-900 opacity-0 shadow-lg transition-all duration-200 *:rounded-lg group-hover:visible group-hover:opacity-100 md:block">
+                                    {children.map((child) => (
+                                        <a
+                                            class="nav-item block w-full px-4 py-2 text-sm hover:bg-gray-800"
+                                            href={child.href}
+                                            aria-label={child.text}
+                                        >
+                                            {child.text}
+                                        </a>
+                                    ))}
+                                </div>
+                            </>
+                        )}
+                    </div>
+                ))}
 
                 {/* Mobile flattened nav list */}
-                {
-                    FLATTENED_NAV_ITEMS.map(({ text, href }) => (
-                        <div class="group relative md:hidden">
-                            <a
-                                class="nav-item w-min text-2xl md:inline-block md:py-0 md:text-xl md:last:px-0 xl:text-2xl"
-                                href={href}
-                                aria-label={text}
-                            >
-                                {text}
-                            </a>
-                        </div>
-                    ))
-                }
+                {FLATTENED_NAV_ITEMS.map(({ text, href }) => (
+                    <div class="group relative md:hidden">
+                        <a
+                            class="nav-item w-min text-2xl md:inline-block md:py-0 md:text-xl md:last:px-0 xl:text-2xl"
+                            href={href}
+                            aria-label={text}
+                        >
+                            {text}
+                        </a>
+                    </div>
+                ))}
             </div>
         </div>
     </div>
