@@ -517,81 +517,15 @@ So how do we generate the data for the instruction decoder's ROM? Remember that 
 
 We just need to place the appropriate control signals at the appropriate addresses in the ROM.
 
-# Programs on Logicom-1
+# Programs on LogiCom-1
 
 With the computer and instruction set defined, it is _finally_ time to create and run some programs on LogiCom-1.
-
-## Simple Arithmetic
-
-Let's start simple with this program:
-
-```asm
-LD  13      // Load data from address 13
-ADD 14      // Add data from address 14
-SUB 15      // Subtract data from address 15 from result
-OUT         // Output to screen
-HLT         // Halt program
-
-
-
-
-
-
-
-// Data section
-#12
-#34
-#56
-```
-
-Essentially, this program computes the value of $12 + 34 - 56$, which is $-10$ in signed mode and $246$ in unsigned mode. We denotes data values with the octothorpe (`#`), such as `#12`, `#34`, and `#56`. Note also the blank lines between the main program and the data section. Since our memory can only take 16 bytes, the program (including the data) can only span 16 bytes too. So, for simplicity, we can just say that one line is 1 byte of memory; blank lines are treated as `NOP`s.
-
-Assembling this program yields the following 16 bytes, written in hex:
-
-```bin
-1D 4E 5F E0 F0 00 00 00 00 00 00 00 00 0C 22 38
-```
-
-==Continue?==
-
-## Looping
-
-Let's now test the control instructions. The following is a program that outputs the values of $x + 1, x + 2, \dots$, until it exceeds 255.
-
-```asm
-LD  14          // "Loop"; load 1 into accumulator...
-ADD 15          // ... increment `x` by that and save to accumulator...
-ST  15          // ...and store it back into `x`
-BC  6           // Branch to "Exit" if `x` overflows
-OUT             // Output `x`
-J   0           // Jump to "Loop"
-HLT             // "Exit"; halt program
-
-
-
-
-
-
-
-#1
-#250            // Initial value of `x`
-```
-
-In this program, address 0 is considered the beginning of the loop, and thus the instruction `J 0` means to go back to the start of the loop. Similarly, address 6 contains the `HLT` instruction, telling the computer to stop execution. Thus `BC 6` means to exit the program if the carry flag is set.
-
-We can assemble the program into the following bytes:
-
-```bin
-1E 4F 3F 76 E0 60 F0 00 00 00 00 00 00 00 01 FA
-```
-
-==Continue?==
 
 ## Multiplication
 
 We can create a simple multiplication program using the instruction set of LogiCom-1, like what is shown in [this Ben Eater video](https://youtu.be/Zg1NdPKoosU?t=2414):
 
-```asm
+```text
 LD  14      // "Start"; load `x` into accumulator
 SUB 12      // Decrement `x` by 1
 BC  6       // Branch to "Continue" if carry flag is set, i.e. if `x` is nonzero
@@ -610,19 +544,45 @@ J   0       // Jump to "Start"
 #5          // Second number to multiply by, `y`
 ```
 
-Here we are going to compute the product of 3 and 5, which should be 15. We do this by adding $x$ times of $y$ in a loop, using `BC` to determine if we finished summing. Note that, since subtraction uses 2's complement, if the subtraction does not result in a 0, the carry flag will be set. Hence we can jump if the subtraction results in a non-zero result using `BC`.
+We denote data values with the octothorpe (`#`), such as `#1`, `#0`, `#3`, and `#5`. Note also the blank line between the main program and the data section. Since our memory can only take 16 bytes, the program (including the data) can only span 16 bytes too. So, for simplicity, we can just say that one line is 1 byte of memory; blank lines are treated as `NOP`s.
 
-The program is assembled as:
+In the above program, we compute the product of $x=3$ and $y=5$, which should be 15. We do this by adding $x$ times of $y$ in a loop, using `BC` to determine if we finished summing. Note that, since subtraction uses 2's complement, if the subtraction does not result in a 0, the carry flag will be set. Hence we can jump if the subtraction results in a non-zero result using `BC`.
+
+Assembling this program yields the following 16 bytes, written in hex:
 
 ```bin
 1E 5C 76 1D E0 F0 3E 1D 4F 3D 60 00 01 00 03 05
 ```
 
+Looking back at the full wired schematic of LogiCom-1, we can load these 16 bytes into the ROM component to the side of the main computer. That ROM component acts as a "RAM programmer", allowing the contents of the 16-byte SRAM to be programmed relatively easily.
+
+![Multiplication Program in Action](../images/blog/logicom-1/logicom1_multiply.gif)
+As we can see, when we ran the program on LogiCom-1, the answer of 15 indeed was shown on the output.
+
 ## Fibonacci
 
-The last demo program that we'll implement is that of the Fibonacci sequence. Taking inspiration from [this Ben Eater video](https://youtu.be/a73ZXDJtU48?t=48), we can create a program that outputs all the Fibonacci numbers from 0 to 255 inclusive:
+Taking inspiration from [this other Ben Eater video](https://youtu.be/a73ZXDJtU48?t=48), let's also implement a program that generates the Fibonacci numbers from 0 to 255 inclusive.
 
-```asm
+It might be easier to first write out the program logic in a higher-level language such as Python before we convert it into the assembly language that LogiCom-1 supports.
+
+```python
+x = 0
+y = 1
+while True:
+	print(x)
+	z = x + y  # `z` is temporary
+	x = y
+	y = z
+
+	if z > 255:
+		break
+```
+
+In the program above, we first initialize $x = 0$ and $y = 1$. Within the main loop, we first output $x$, then compute the sum of $x + y$. We then update $x$ to be the old $y$ value and $y$ to be the sum $x + y$. Finally, if the sum $x + y$ exceeds 255 we exit the loop. Note that, in our actual program, we'll keep repeating this program _ad nauseam_ by jumping back to the beginning.
+
+Thus we can write the following assembly program to implement the above:
+
+```text
 LDI 1       // "Start"; initialize `y = 1`...
 ST  14      // ...and store `y` back into memory
 LDI 0       // Initialize `x = 0`
@@ -641,9 +601,17 @@ J   3       // Jump to "Loop"
 // Location for `z`
 ```
 
+Note that we swap the initialisation of $x$ and $y$, so that, when $x$ is initialised to 0, the value of 0 is in the accumulator and thus an `OUT` instruction would output 0 correctly.
+
+Assembling this program yields the following 16 bytes, written in hex:
+
 ```bin
 21 3E 20 E0 4E 3F 1E 3D 1F 3E 1D 70 63 00 00 00
 ```
+
+We can then run the program on our LogiCom-1 computer.
+
+![Fibonacci Program in Action](../images/blog/logicom-1/logicom1_fibonacci.gif)
 
 # Future Work
 
