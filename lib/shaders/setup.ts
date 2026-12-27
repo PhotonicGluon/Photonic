@@ -19,6 +19,8 @@ export interface Shader {
     uniforms?: Record<string, any>;
     /** Optional callback executed each animation frame */
     onFrame?: (time: DOMHighResTimeStamp) => void;
+    /** Optional cap on how many times per second the shader is drawn. `onFrame` still runs every animation frame */
+    maxFps?: number;
     /** Optional texture configurations for shader inputs */
     textures?: twgl.TextureOptions[];
     /** Optional callback executed when all textures are loaded */
@@ -127,6 +129,9 @@ export function setupShader(shader: Shader): ShaderControl {
 
     // Main render function
     let frameCount = 0;
+
+    // Allow for jitter in frame timestamps, so a frame arriving slightly early isn't skipped
+    const minDrawInterval = shader.maxFps ? 1e3 / shader.maxFps - 1 : 0;
     function render(time: DOMHighResTimeStamp) {
         if (!gl) {
             console.error("No GL context in render loop, exiting loop");
@@ -137,14 +142,23 @@ export function setupShader(shader: Shader): ShaderControl {
             throw new Error("Shader has textures, but they have not been loaded yet.");
         }
 
-        // Resize canvas and viewport to match display size
-        twgl.resizeCanvasToDisplaySize(gl.canvas as HTMLCanvasElement);
-        gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
-
         // Execute frame callback if provided
         if (shader.onFrame) {
             shader.onFrame(time);
         }
+
+        // Skip drawing if the last draw was too recent
+        if (lastTime !== undefined && time - lastTime < minDrawInterval) {
+            if (hasStarted) {
+                animFrameHandle = requestAnimationFrame(render);
+            }
+            return;
+        }
+
+        // Resize canvas and viewport to match display size
+        // (Resizing clears the canvas, so only do it when drawing)
+        twgl.resizeCanvasToDisplaySize(gl.canvas as HTMLCanvasElement);
+        gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
 
         const lastFrameDelta = lastTime === undefined ? 0 : time - lastTime;
 

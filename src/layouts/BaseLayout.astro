@@ -55,6 +55,7 @@ const contourNoiseTimeOffset = random() * 100 - 50; // So this range is [-50, 50
                 id="body-shader"
                 basePath="lib/shaders/frag/contour"
                 constants={{ cTimeOffset: contourNoiseTimeOffset }}
+                maxFps={30}
             />
             <slot />
         </div>
