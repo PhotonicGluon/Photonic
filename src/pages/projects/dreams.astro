@@ -1,11 +1,6 @@
 ---
-import { Image } from "astro:assets";
-import { getEntry } from "astro:content";
-
 import ButtonLink from "@components/generic/ButtonLink.astro";
-
 import ProjectLayout from "@layouts/ProjectLayout.astro";
-
 // Import track images
 import awakeningImg from "@projects/dreams/Awakening.png";
 import darkImg from "@projects/dreams/Dark.png";
@@ -15,6 +10,8 @@ import memoriesImg from "@projects/dreams/Memories.png";
 import nightmareImg from "@projects/dreams/Nightmare.png";
 import sleepImg from "@projects/dreams/Sleep.png";
 import truthImg from "@projects/dreams/Truth.png";
+import { Image } from "astro:assets";
+import { getEntry } from "astro:content";
 
 // Get project
 const project = (await getEntry("projects", "dreams"))!;

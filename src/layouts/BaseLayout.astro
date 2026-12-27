@@ -1,8 +1,8 @@
 ---
 import Footer from "@components/Footer.astro";
+import Shader from "@components/Shader.astro";
 import ScrollToTopButton from "@components/generic/ScrollToTopButton";
 import Header from "@components/header/Header.astro";
-import Shader from "@components/Shader.astro";
 import Analytics from "@components/top/Analytics.astro";
 import Metadata from "@components/top/Metadata.astro";
 import "@styles/global.css";
@@ -41,6 +41,7 @@ const contourNoiseTimeOffset = random() * 100 - 50; // So this range is [-50, 50
         {/* Scripts */}
         <script>
             import { Observer } from "tailwindcss-intersect";
+
             Observer.start();
         </script>
         <slot name="head-scripts" />

@@ -1,12 +1,9 @@
 ---
-import { render, type CollectionEntry } from "astro:content";
-
-import { rawPosts, posts } from "@lib/blog";
-import type { Post } from "@lib/blog/post";
-
 import BlogImage from "@components/blog/BlogImage.astro";
-
 import BlogLayout from "@layouts/BlogLayout.astro";
+import { posts, rawPosts } from "@lib/blog";
+import type { Post } from "@lib/blog/post";
+import { type CollectionEntry, render } from "astro:content";
 
 // Generate a new path for every collection entry
 export async function getStaticPaths() {

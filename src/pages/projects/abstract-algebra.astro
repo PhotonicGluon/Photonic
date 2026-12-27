@@ -1,12 +1,10 @@
 ---
-import ProjectLayout from "@layouts/ProjectLayout.astro";
-import { Image } from "astro:assets";
-import { getEntry } from "astro:content";
-
 import ButtonLink from "@components/generic/ButtonLink.astro";
 import KaTeXLoader from "@components/misc/KaTeXLoader.astro";
-
+import ProjectLayout from "@layouts/ProjectLayout.astro";
 import bookCoverMockup from "@projects/abstract-algebra/cover-mockup.webp";
+import { Image } from "astro:assets";
+import { getEntry } from "astro:content";
 
 const project = (await getEntry("projects", "abstract-algebra"))!;
 ---

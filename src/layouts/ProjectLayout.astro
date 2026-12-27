@@ -44,18 +44,16 @@ const project = toProject(Astro.props);
     </Fragment>
 
     {/* Banner image */}
-    {
-        project.banner && (
-            <div class="w-full max-w-screen motion-safe:delay-200 motion-safe:duration-500 motion-safe:animate-in motion-safe:fade-in motion-safe:fill-mode-backwards motion-safe:slide-in-from-top-4">
-                <UnifiedImage
-                    src={project.banner}
-                    alt={`${project.name} Banner`}
-                    class="mx-auto w-auto px-10 drop-shadow-lg md:max-w-screen-sm print:max-h-64"
-                    loading="eager"
-                />
-            </div>
-        )
-    }
+    {project.banner && (
+        <div class="w-full max-w-screen motion-safe:delay-200 motion-safe:duration-500 motion-safe:animate-in motion-safe:fade-in motion-safe:fill-mode-backwards motion-safe:slide-in-from-top-4">
+            <UnifiedImage
+                src={project.banner}
+                alt={`${project.name} Banner`}
+                class="mx-auto w-auto px-10 drop-shadow-lg md:max-w-screen-sm print:max-h-64"
+                loading="eager"
+            />
+        </div>
+    )}
 
     {/* Add tags */}
     <ProjectTags
@@ -64,9 +62,7 @@ const project = toProject(Astro.props);
     />
 
     {/* Icons for URLs */}
-    <div
-        class="mt-2 motion-safe:delay-400 motion-safe:duration-500 motion-safe:animate-in motion-safe:fade-in motion-safe:fill-mode-backwards motion-safe:slide-in-from-top-2"
-    >
+    <div class="mt-2 motion-safe:delay-400 motion-safe:duration-500 motion-safe:animate-in motion-safe:fade-in motion-safe:fill-mode-backwards motion-safe:slide-in-from-top-2">
         <ProjectURLsIcons urls={project.urls} loading="eager" />
     </div>
 

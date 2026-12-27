@@ -47,21 +47,21 @@ if (editableUniformsPath) {
     data-shader-url={fragPath}
     data-shader-frag={shaderFrag}
     data-constants={JSON.stringify(constants)}
-    data-editable-uniforms={JSON.stringify(editableUniforms)}></canvas>
+    data-editable-uniforms={JSON.stringify(editableUniforms)}
+></canvas>
 
 <script>
     /**
      * Partially adapted from
      * https://github.com/s-thom/website-2023/blob/26d8a1a/src/components/site/ShaderBackdrop.astro.
      */
-
-    import { setupShader } from "@lib/shaders/setup";
-    import shaderVert from "@lib/shaders/2d.vert";
-    import type { SlidersInitialisedEvent } from "@lib/tweakpane/panel";
-    import type { SlidersOptionsMap } from "@lib/tweakpane/options";
     import options from "@lib/options";
     import WATCHED_MEDIA from "@lib/options/media";
     import { MotionPreference } from "@lib/options/types";
+    import shaderVert from "@lib/shaders/2d.vert";
+    import { setupShader } from "@lib/shaders/setup";
+    import type { SlidersOptionsMap } from "@lib/tweakpane/options";
+    import type { SlidersInitialisedEvent } from "@lib/tweakpane/panel";
 
     const FRAME_RATE_THRESHOLD = 40.0; // Minimum frame rate for the shader to continue showing, else stop
     const FRAME_RATE_BUFFER_LEN = 5; // Number of frame rates to keep track when calculating the moving average

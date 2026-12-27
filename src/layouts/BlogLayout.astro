@@ -3,7 +3,7 @@ import KaTeXLoader from "@components/misc/KaTeXLoader.astro";
 import TailwindBreakpointChecker from "@components/misc/TailwindBreakpointChecker.astro";
 import SEO from "@components/top/SEO.astro";
 import MainLayout from "@layouts/MainLayout.astro";
-import { toPost, type Post } from "@lib/blog/post";
+import { type Post, toPost } from "@lib/blog/post";
 import { citationDate, humanizeDate, strMonth } from "@lib/misc/dates";
 import type { MarkdownHeading } from "astro";
 import type { CollectionEntry } from "astro:content";
@@ -473,6 +473,7 @@ if (post.image !== undefined) {
 {/* Script to handle citation retrieval date updating */}
 <script>
     import { citationDate } from "@lib/misc/dates";
+
     document.getElementById("citation-retrieval-date")!.textContent = citationDate(new Date(), false);
 </script>
 
