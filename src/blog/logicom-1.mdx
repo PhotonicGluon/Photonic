@@ -1,7 +1,7 @@
 ---
 title: "LogiCom-1: Building an 8-bit Computer In LogiSim-Evolution"
 pubDate: 2026-12-30
-summary: "TODO: Add"
+summary: "A comprehensive explanation on how one can design and build an 8-bit computer in LogiSim-Evolution from scratch using logic gates."
 image:
     url: "/blog/logicom-1/logicom1_schematic.png"
     alt: "The LogiCom-1 Schematic, showing the main components of the computer in LogiSim-Evolution."
@@ -12,7 +12,7 @@ hasMath: true
 While studying for a computer organisation module in university, I recently found out about Ben Eater's [8-bit breadboard computer project](https://youtube.com/playlist?list=PLowKtXNTBypGqImE405J2565dvjafglHU) and found it to be quite interesting. Although it is just a very basic computer, it taught me the fundamentals of how computers work at a hardware level. But more importantly, it showed me that building a working (albeit rudimentary) computer is possible with just a modest number of logic gates and components.
 Having played around with [LogiSim-Evolution](https://github.com/logisim-evolution/logisim-evolution), a free and open-source software used for designing and simulating digital logic circuits, I thought it would be fun to recreate the 8-bit computer in LogiSim from scratch. It would serve as a refresher of the concepts I learnt in the computer organisation course as well as to gain a better understanding of the underlying hardware found in computers.
 
-This will be a _very_ long blog post, covering all the parts of the 8-bit computer I built in LogiSim, which I called _LogiCom-1_. ==TODO Summarise the blogpost==
+This will be a _very_ long blog post, covering all the parts of the 8-bit computer I built in LogiSim, which I called _LogiCom-1_. We'll start with the fundamentals of binary and boolean algebra, and then build the arithmetic logic unit (ALU) of the computer. Then we'll implement flip-flops, registers, decoders, and static random access memory (SRAM). We'll also take a look at how a sequence of bits can be converted into a meaningful display on some 7-segment displays. Finally, we'll program our own instruction decoder, create our own instruction set, and write our own programs to run on LogiCom-1.
 
 # Preliminaries
 
@@ -615,7 +615,7 @@ We can then run the program on our LogiCom-1 computer.
 
 # Future Work
 
-==Continue==
+Whew! That was a lot! It should be emphasised that this is literally the _basics_ of what goes into building a computer. An obvious improvement to the 8-bit computer here is to make it a 16-bit computer, as well as adding way more instructions to our instruction set and features to our ALU.
 
 # GenAI Disclosure
 
@@ -626,8 +626,6 @@ No generative artificial intelligence (GenAI) technologies or tools were used in
 - Cover image is my own work.
 - LogiSim-Evolution 7-segment display segment correspondence adapted from https://github.com/logisim-evolution/logisim-evolution/blob/0fbe8f35fdbc5f5eed3912439974052b9d721d69/src/main/resources/doc/img-libs/io-segs.png by the LogiSim-Evolution contributors. The image has been upscaled, background inverted, and port labels added.
 - All other images are my own work.
-
-# References
 
 # Special Thanks
 
