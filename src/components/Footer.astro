@@ -23,7 +23,7 @@ const day = date.getDate();
 const hour = date.getHours();
 const minute = date.getMinutes();
 
-const formattedDate = `${year}-${month.toString().padStart(2, "0")}-${day.toString().padStart(2, "0")} ${hour.toString().padStart(2, "0")}:${minute.toString().padStart(2, "0")}`;
+const formattedDate = `${year}-${month.toString().padStart(2, "0")}-${day.toString().padStart(2, "0")} ${hour.toString().padStart(2, "0")}:${minute.toString().padStart(2, "0")}Z`; // Zulu time, i.e. UTC
 ---
 
 <footer
@@ -41,7 +41,9 @@ const formattedDate = `${year}-${month.toString().padStart(2, "0")}-${day.toStri
         <span class="block text-xs text-gray-400/90 print:text-xs print:text-gray-700">
             Version <Version />
         </span>
-        <span class="block text-xs text-gray-400/90 print:hidden">Last updated {formattedDate}</span>
+        <span class="block text-xs text-gray-400/90 print:hidden">
+            Last updated <span class="font-mono">{formattedDate}</span>
+        </span>
         <span class="block text-xs print:hidden">
             <div class="inline-flex gap-8">
                 <a href="https://github.com/PhotonicGluon/Photonic">Source Code</a>
