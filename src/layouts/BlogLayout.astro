@@ -255,7 +255,9 @@ if (post.image !== undefined) {
             }
 
             #progress-bar.with-timeline {
-                animation: grow-progress auto linear;
+                animation-name: grow-progress;
+                animation-duration: auto;
+                animation-timing-function: linear;
                 animation-timeline: --page-scroll;
                 animation-range: entry-crossing var(--start-range) exit-crossing 100%;
             }
